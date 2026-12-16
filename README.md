@@ -1,5 +1,7 @@
 # Tracker Board
 
+> **Language:** Español · [English Installation & Setup](#english-installation--setup)
+
 Pizarra de corcho local + servidor **MCP** (Model Context Protocol) de acceso directo para visualizar hojas de ruta, árboles de tareas con hilos rojos y un sistema de progreso emergente tipo RPG — **sin castigos, sin Docker y con una sola dependencia (`mcp`)**.
 
 Pensado para trabajar con múltiples IAs (Antigravity, Claude Code, Codex, Cursor) sobre un mismo proyecto sin perder el hilo visual de dónde estás parado ni qué frente necesita atención.
@@ -71,3 +73,69 @@ Los datos se guardan por defecto en `%LOCALAPPDATA%\tracker-board\tracker.sqlite
 ## Licencia
 
 MIT — ver [LICENSE](LICENSE).
+
+---
+
+## English Installation & Setup
+
+A local-first **corkboard task tracker** and direct-access **MCP server** (Model Context Protocol) with draggable sticky notes, red dependency threads, a completed-task stack, and an emergent RPG maturity radar (`0–99`) — **100% local, zero Docker, single dependency (`mcp`)**.
+
+### Quick Install (Windows)
+
+Requires **Python 3.11+** and Microsoft Edge or Google Chrome (for the local app window).
+
+```powershell
+git clone https://github.com/devingbridges-sudo/tracker-board.git
+cd tracker-board
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+
+The installer creates `.venv`, installs `mcp`, verifies the SQLite WAL database, creates a **Tracker Board** Desktop shortcut, and prints the ready-to-paste `mcpServers` JSON for your machine.
+
+### Manual Install (Windows, macOS & Linux)
+
+**Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+& .venv/Scripts/python.exe -m pip install -r requirements.txt
+& .venv/Scripts/python.exe server.py --check
+& .venv/Scripts/python.exe server.py --print-config
+& .venv/Scripts/pythonw.exe desktop.py
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python server.py --check
+.venv/bin/python server.py --print-config
+.venv/bin/python desktop.py
+```
+
+### Connect to Your AI Client (MCP)
+
+Copy the JSON output from `server.py --print-config` (or click the **`{ } MCP`** button inside the app) and merge it into `mcpServers`:
+
+- **Antigravity**: `~/.gemini/config/mcp_config.json` (on Windows: `%USERPROFILE%\.gemini\config\mcp_config.json`)
+- **Claude Code**: `.mcp.json` in your project root (or global Claude Code MCP config)
+
+Restart your AI client or open a new session to load the `tracker-board` tools.
+
+Data is stored locally in `%LOCALAPPDATA%\tracker-board\tracker.sqlite3` on Windows (or `./data/tracker.sqlite3` on macOS/Linux). Override with `--data-dir <path>`.
+
+### Run Tests
+
+```bash
+.venv/bin/python -m unittest -v          # macOS / Linux
+```
+
+```powershell
+& .venv/Scripts/python.exe -m unittest -v # Windows
+```
+
+### License
+
+MIT — see [LICENSE](LICENSE).
+
