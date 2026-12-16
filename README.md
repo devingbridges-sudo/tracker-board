@@ -4,6 +4,12 @@ Pizarra de corcho local + servidor **MCP** (Model Context Protocol) de acceso di
 
 Pensado para trabajar con múltiples IAs (Antigravity, Claude Code, Codex, Cursor) sobre un mismo proyecto sin perder el hilo visual de dónde estás parado ni qué frente necesita atención.
 
+## Vista previa
+
+![Pizarra de corcho con hilos rojos y pila de completadas](docs/corkboard.jpg)
+
+![Hoja de avance con polígono de madurez emergente, medallas y bitácora](docs/progress-radar.jpg)
+
 ## Características principales
 
 - **Pizarra de Corcho & Hilos Rojos**: sticky notes arrastrables (posiciones persistentes en SQLite WAL), hilos rojos de dependencia (`depends_on`) estilo *Skill Tree* y vista alternativa en **Columnas** (`Pendiente`, `En curso`, `Bloqueado`, `Completado`).
