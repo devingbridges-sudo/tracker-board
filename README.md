@@ -29,13 +29,18 @@ Pensado para trabajar con múltiples IAs (Antigravity, Claude Code, Codex, Curso
 
 Requiere **Python 3.11+** y Microsoft Edge o Google Chrome (para la ventana de escritorio).
 
+**Opción 1 — Sin terminal (ZIP + doble clic):**
+1. Pulsa el botón verde **`Code` → `Download ZIP`** en GitHub y descomprime la carpeta.
+2. Abre la carpeta descomprimida y haz **doble clic en `instalar.bat`**.
+3. Espera unos segundos: el instalador creará `.venv`, instalará `mcp`, pondrá el acceso directo **Tracker Board** en tu Escritorio y dejará en pantalla el bloque JSON listo para copiar a tu cliente MCP.
+
+**Opción 2 — Con Git (PowerShell):**
+
 ```powershell
 git clone https://github.com/devingbridges-sudo/tracker-board.git
 cd tracker-board
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 ```
-
-El instalador crea `.venv`, instala `mcp`, crea el acceso directo **Tracker Board** en el Escritorio e imprime el bloque JSON listo para tu cliente MCP.
 
 ### Instalación manual
 
@@ -84,13 +89,18 @@ A local-first **corkboard task tracker** and direct-access **MCP server** (Model
 
 Requires **Python 3.11+** and Microsoft Edge or Google Chrome (for the local app window).
 
+**Option 1 — No terminal (ZIP + double-click):**
+1. Click the green **`Code` → `Download ZIP`** button on GitHub and extract the folder.
+2. Open the extracted folder and **double-click `instalar.bat`**.
+3. Wait a few seconds: it creates `.venv`, installs `mcp`, verifies the SQLite WAL database, creates a **Tracker Board** Desktop shortcut, and leaves the ready-to-paste `mcpServers` JSON on screen.
+
+**Option 2 — With Git (PowerShell):**
+
 ```powershell
 git clone https://github.com/devingbridges-sudo/tracker-board.git
 cd tracker-board
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 ```
-
-The installer creates `.venv`, installs `mcp`, verifies the SQLite WAL database, creates a **Tracker Board** Desktop shortcut, and prints the ready-to-paste `mcpServers` JSON for your machine.
 
 ### Manual Install (Windows, macOS & Linux)
 
