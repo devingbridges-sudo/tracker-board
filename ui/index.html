@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracker Board · Pizarra &amp; Hoja de Avance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cork-base: #CFA273;
+      --ink: #221E1B;
+      --ink-soft: #4F4842;
+      --muted: #756B62;
+      --pin-red: #D63031;
+      --string-red: #C82829;
+      --st-yellow: #FFF08A;
+      --st-yellow-bd: #E5CD53;
+      --st-orange: #FFBE6B;
+      --st-orange-bd: #DF9842;
+      --st-pink: #FFC7D4;
+      --st-pink-bd: #E399AA;
+      --st-mint: #A6F0D8;
+      --st-mint-bd: #6CCBAE;
+      --st-blue: #BFE0FF;
+      --st-blue-bd: #88B8E6;
+      --st-purple: #DBC4F8;
+      --st-purple-bd: #B698DE;
+      --paper: #FCF9F2;
+      --font-hand: 'Caveat', cursive;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #2C211B; color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* TOP STUDIO BAR */
+    .studio-bar {
+      height: 44px; background: #1B1512; color: #F4ECE1;
+      padding: 0 18px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid rgba(255, 232, 200, 0.12);
+    }
+    .studio-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .studio-tag {
+      background: var(--st-yellow); color: #3D2B07;
+      font-family: var(--font-hand); font-size: 16px; font-weight: 700;
+      padding: 0 9px; border-radius: 3px; transform: rotate(-2deg); flex-shrink: 0;
+    }
+    .studio-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .studio-hint { font-size: 11.5px; color: #C9B9A7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .studio-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mode-pill { display: inline-flex; background: rgba(255,255,255,0.08); padding: 3px; border-radius: 999px; gap: 3px; }
+    .mode-btn {
+      appearance: none; border: 0; background: transparent; color: #D8C9B8;
+      font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+      padding: 4px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .mode-btn.active { background: #F6EFE4; color: #241A14; }
+    .bar-btn {
+      appearance: none; border: 1px solid rgba(255,232,200,0.22); background: rgba(255,255,255,0.06);
+      color: #F4ECE1; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .bar-btn:hover { background: rgba(255,255,255,0.14); }
+
+    /* WOOD FRAME & CORKBOARD */
+    .board-stage { height: calc(100vh - 44px); padding: 12px 16px 16px; display: flex; }
+    .wood-frame {
+      flex: 1; border-radius: 14px; padding: 13px;
+      background: linear-gradient(135deg, #9A663C 0%, #7C4D2B 35%, #653C1F 70%, #8A5934 100%);
+      box-shadow: 0 26px 60px rgba(0,0,0,0.55), inset 0 2px 2px rgba(255,224,185,0.32), inset 0 -3px 5px rgba(35,16,6,0.55);
+      display: flex; position: relative;
+    }
+    .corkboard {
+      flex: 1; border-radius: 6px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+      background-color: var(--cork-base);
+      background-image:
+        linear-gradient(128deg, rgba(255,240,212,0.24) 0%, rgba(255,240,212,0) 42%, rgba(56,28,10,0.22) 100%),
+        radial-gradient(rgba(110,65,30,0.22) 1px, transparent 1px),
+        radial-gradient(rgba(255,236,204,0.22) 1px, transparent 1px),
+        radial-gradient(rgba(85,48,20,0.16) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 14px 14px, 19px 19px, 27px 27px;
+      background-position: 0 0, 0 0, 7px 9px, 13px 4px;
+      box-shadow: inset 0 6px 20px rgba(52,26,9,0.45), inset 0 0 0 2px rgba(74,43,22,0.55);
+    }
+
+    /* TOPBAR INSIDE CORKBOARD */
+    .board-topbar {
+      position: relative; z-index: 25; padding: 11px 16px 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; flex-shrink: 0;
+    }
+    .board-title-card {
+      background: var(--paper); border: 1px solid #D9CEBE;
+      padding: 6px 14px; border-radius: 3px;
+      box-shadow: 0 4px 10px rgba(48,24,8,0.22);
+      display: flex; align-items: center; gap: 10px; transform: rotate(-0.5deg);
+      cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .board-title-card:hover { transform: rotate(0deg) translateY(-1px); box-shadow: 0 7px 14px rgba(48,24,8,0.3); }
+    .subproj-strip {
+      position: relative; z-index: 24; padding: 0 16px 7px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .subproj-pill {
+      appearance: none; border: 1px solid rgba(74,43,22,0.28);
+      background: rgba(252,249,242,0.82); color: var(--ink-soft);
+      font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 2px 5px rgba(52,26,9,0.14);
+    }
+    .subproj-pill.active { background: #221E1B; color: #FFF7E2; border-color: #221E1B; }
+    .subproj-pill.add { background: rgba(45,22,8,0.22); color: #FFF7E8; border: 1px dashed rgba(255,244,224,0.65); }
+    .subproj-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .brass-tack {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FCE6A6, #B8872C);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.45); flex-shrink: 0;
+    }
+    .board-name { font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--ink); }
+    .board-sub { font-family: var(--font-hand); font-size: 15px; color: #9A3B26; font-weight: 700; }
+    .board-nav { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .board-tab {
+      appearance: none; border: 1px solid rgba(74,43,22,0.25);
+      background: rgba(252,249,242,0.92); color: var(--ink-soft);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+      padding: 7px 12px; border-radius: 4px; cursor: pointer;
+      box-shadow: 0 3px 7px rgba(52,26,9,0.18);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .board-tab:hover { transform: translateY(-1px); background: #FFFFFF; }
+    .board-tab.active { background: #221E1B; color: #FFF7E2; border-color: #221E1B; }
+    .board-tab.accent { background: #C82829; color: #FFFDF8; border-color: #8E1B1C; }
+    .board-tab.accent:hover { background: #A91F20; }
+    .board-search {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(252,249,242,0.94); border: 1px solid rgba(74,43,22,0.25);
+      padding: 6px 10px; border-radius: 4px; box-shadow: 0 3px 7px rgba(52,26,9,0.16); width: 185px;
+    }
+    .board-search input {
+      border: 0; outline: 0; background: transparent;
+      font-family: var(--font-sans); font-size: 12px; color: var(--ink); width: 100%;
+    }
+
+    /* CANVAS */
+    .board-canvas { flex: 1; position: relative; min-height: 0; overflow: hidden; display: flex; }
+    .strings-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; }
+    .yarn-shadow { fill: none; stroke: rgba(45,18,6,0.28); stroke-width: 3.2; stroke-linecap: round; filter: blur(1.4px); }
+    .yarn-path { fill: none; stroke: var(--string-red); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0; opacity: 0.88; }
+    .yarn-path.done { stroke: #2E7D5B; opacity: 0.72; }
+    .yarn-path.dep { stroke: #9E1B1B; stroke-width: 2.5; }
+
+    /* LEFT PROJECTS RAIL */
+    .projects-rail {
+      width: 224px; padding: 10px 14px 14px; display: flex; flex-direction: column;
+      gap: 11px; z-index: 20; overflow-y: auto; flex-shrink: 0;
+    }
+    .rail-chalk-label {
+      font-family: var(--font-hand); font-size: 16px; font-weight: 700;
+      color: #FFF4E0; text-shadow: 0 1px 3px rgba(45,22,8,0.7);
+      padding-left: 4px;
+    }
+    .project-sticky {
+      position: relative; background: var(--paper); border: 1px solid #D9CEBE;
+      border-radius: 3px; padding: 15px 12px 10px; cursor: pointer;
+      box-shadow: 0 6px 14px rgba(45,22,8,0.26);
+      transform: rotate(-0.8deg); transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .project-sticky:nth-child(even) { transform: rotate(0.7deg); }
+    .project-sticky:hover { transform: scale(1.02) rotate(0deg); }
+    .project-sticky.active {
+      background: #FFF9E6; border-color: #C82829;
+      box-shadow: 0 10px 22px rgba(45,22,8,0.38), 0 0 0 2px rgba(200,40,41,0.3);
+      transform: rotate(0deg) scale(1.02);
+    }
+    .proj-st-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; margin: 0 0 2px; color: var(--ink); }
+    .proj-st-hand { font-family: var(--font-hand); font-size: 15px; color: #8B4A2B; font-weight: 700; margin-bottom: 6px; }
+    .proj-st-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+    .btn-add-sticky {
+      appearance: none; border: 1.5px dashed rgba(255,244,224,0.65);
+      background: rgba(45,22,8,0.24); color: #FFF7E8;
+      font-family: var(--font-hand); font-size: 17px; font-weight: 700;
+      padding: 8px 10px; border-radius: 5px; cursor: pointer;
+    }
+    .btn-add-sticky:hover { background: rgba(45,22,8,0.42); }
+    .inline-proj-form {
+      display: none; background: var(--paper); border: 1px solid #D9CEBE; border-radius: 4px;
+      padding: 10px; box-shadow: 0 8px 18px rgba(45,22,8,0.3); flex-direction: column; gap: 6px;
+    }
+    .inline-proj-form.open { display: flex; }
+
+    /* PUSHPIN */
+    .pushpin {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FF6B6B, #D63031 60%, #8E1B1C);
+      box-shadow: 0 3px 5px rgba(0,0,0,0.45); z-index: 5; pointer-events: none;
+    }
+    .pushpin.pin-gold { background: radial-gradient(circle at 35% 30%, #FFE082, #D49B27 60%, #8C620D); }
+    .pushpin.pin-green { background: radial-gradient(circle at 35% 30%, #6EE7B7, #1E8E63 60%, #0E563B); }
+    .pushpin.pin-blue { background: radial-gradient(circle at 35% 30%, #93C5FD, #2D6CDF 60%, #194294); }
+
+    /* CLUSTER ZONE & STICKY NOTES */
+    .cluster-zone { flex: 1; position: relative; min-width: 0; overflow: auto; }
+    #notes-layer { position: relative; width: 100%; height: 100%; min-height: 520px; z-index: 15; }
+
+    .action-columns-bg {
+      display: none; position: absolute; inset: 10px 14px 12px 6px; gap: 10px; z-index: 8; pointer-events: none;
+    }
+    .corkboard.columns-mode .action-columns-bg { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .action-col {
+      background: rgba(48,24,8,0.14); border: 1.5px dashed rgba(255,244,224,0.38);
+      border-radius: 8px; padding: 10px;
+    }
+    .action-col-title {
+      font-family: var(--font-hand); font-size: 18px; font-weight: 700;
+      color: #FFF6E6; text-shadow: 0 1px 3px rgba(45,22,8,0.7); text-align: center;
+    }
+    .corkboard.columns-mode #notes-layer {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      padding: 46px 14px 14px 6px; align-items: start;
+    }
+    .col-bucket { display: flex; flex-direction: column; gap: 12px; padding: 6px; min-height: 200px; }
+
+    .sticky {
+      position: absolute; width: 232px; padding: 16px 13px 11px;
+      border-radius: 3px; cursor: grab; user-select: none;
+      box-shadow: 0 8px 18px rgba(45,22,8,0.28);
+      transition: box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+    .sticky:active { cursor: grabbing; box-shadow: 0 16px 32px rgba(45,22,8,0.42); z-index: 40; }
+    .corkboard.columns-mode .sticky { position: relative !important; left: auto !important; top: auto !important; width: 100%; transform: none !important; cursor: pointer; }
+    .sticky.st-yellow { background: var(--st-yellow); border: 1px solid var(--st-yellow-bd); }
+    .sticky.st-orange { background: var(--st-orange); border: 1px solid var(--st-orange-bd); }
+    .sticky.st-pink { background: var(--st-pink); border: 1px solid var(--st-pink-bd); }
+    .sticky.st-mint { background: var(--st-mint); border: 1px solid var(--st-mint-bd); }
+    .sticky.st-blue { background: var(--st-blue); border: 1px solid var(--st-blue-bd); }
+    .sticky.st-purple { background: var(--st-purple); border: 1px solid var(--st-purple-bd); }
+    .sticky.is-done { opacity: 0.88; }
+    .sticky.is-done.compact-done {
+      width: 190px; padding: 10px 10px 8px; background: #DCFCE7; border-color: #6CCBAE;
+    }
+    .sticky.is-done.compact-done .sticky-summary,
+    .sticky.is-done.compact-done .sticky-foot { display: none; }
+    .completed-stack {
+      position: absolute; right: 18px; bottom: 16px; z-index: 22;
+      width: 196px; padding: 14px 13px 11px; border-radius: 4px;
+      background: #E6F8EE; border: 1px solid #6CCBAE; cursor: pointer;
+      box-shadow:
+        4px 4px 0 #CFEFE0, 4px 4px 0 1px #7FC9AD,
+        8px 8px 0 #BFE7D5, 8px 8px 0 1px #70BA9D,
+        12px 14px 22px rgba(45,22,8,0.34);
+      transform: rotate(1.1deg); transition: transform 0.15s ease;
+    }
+    .completed-stack:hover { transform: rotate(0deg) translateY(-2px); }
+    .corkboard.columns-mode .completed-stack { display: none !important; }
+    .logbook-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 360px; overflow-y: auto; }
+    .logbook-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; background: #FFFDF8; border: 1px solid #E2D6C3; border-radius: 6px;
+      cursor: pointer;
+    }
+    .logbook-item:hover { background: #FFF9E6; border-color: #D4B98A; }
+    .summary-group { margin: 12px 0; }
+    .summary-group-title {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .summary-row {
+      display: flex; align-items: center; gap: 9px; padding: 7px 9px; margin-bottom: 5px;
+      background: #FFFDF8; border: 1px solid #E2D6C3; border-radius: 5px;
+    }
+    .summary-row-title { flex: 1; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .summary-row-title:hover { text-decoration: underline; }
+
+    .sticky-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .sticky-badge {
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 3px; background: rgba(34,30,27,0.1); color: var(--ink);
+    }
+    .sticky-badge.doing { background: #C82829; color: #FFF; }
+    .sticky-badge.done { background: #1E7E56; color: #FFF; }
+    .sticky-badge.blocked { background: #6D28D9; color: #FFF; }
+    .sticky-xp { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: #6B3B10; }
+    .sticky-title { font-family: var(--font-serif); font-size: 14px; font-weight: 700; margin: 0 0 4px; line-height: 1.25; color: var(--ink); }
+    .sticky.is-done .sticky-title { text-decoration: line-through; opacity: 0.78; }
+    .sticky-summary { font-size: 11.5px; line-height: 1.38; color: var(--ink-soft); margin: 0 0 7px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .sticky-foot { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: space-between; }
+    .stat-chip {
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+      padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,0.68);
+      border: 1px solid rgba(34,30,27,0.16); color: var(--ink);
+    }
+    .check-mini { font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+
+    /* RPG OVERLAY SHEET */
+    .overlay-board {
+      display: none; position: absolute; inset: 0; z-index: 30;
+      padding: 14px 20px 20px; overflow-y: auto;
+      background: rgba(164, 114, 68, 0.25); backdrop-filter: blur(1.5px);
+    }
+    .overlay-board.open { display: block; }
+    .rpg-grid { display: grid; grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 1fr); gap: 16px; max-width: 1120px; margin: 0 auto; }
+    @media (max-width: 900px) { .rpg-grid { grid-template-columns: 1fr; } }
+
+    .paper-sheet {
+      position: relative; background: var(--paper); border: 1px solid #D6C9B6;
+      border-radius: 4px; padding: 20px 20px 18px;
+      box-shadow: 0 10px 24px rgba(45,22,8,0.28);
+    }
+    .graph-paper {
+      background-image:
+        linear-gradient(rgba(130, 110, 88, 0.11) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130, 110, 88, 0.11) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .sheet-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; margin: 0; }
+    .sheet-sub { font-family: var(--font-hand); font-size: 16px; color: #9A3B26; font-weight: 700; margin: 2px 0 0; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi-box { background: rgba(255,248,232,0.9); border: 1px solid #E2D5BF; border-radius: 5px; padding: 8px 10px; text-align: center; }
+    .kpi-val { font-family: var(--font-serif); font-size: 18px; font-weight: 700; color: var(--ink); }
+    .kpi-lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+
+    .radar-wrap { display: flex; justify-content: center; align-items: center; padding: 6px 0 10px; }
+    .stat-list { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+    .stat-row { background: #FFFDF8; border: 1px solid #E2D6C3; border-radius: 6px; padding: 9px 11px; }
+    .stat-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .stat-name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .stat-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .stat-bar-bg { height: 7px; background: #EDE4D4; border-radius: 999px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .hint-callout {
+      background: #FFF6D6; border-left: 4px solid #D8B13F; padding: 10px 12px;
+      border-radius: 0 6px 6px 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); margin: 10px 0;
+    }
+
+    .medal-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+    .medal-card {
+      display: flex; align-items: flex-start; gap: 11px; padding: 10px 12px;
+      background: #FFFDF8; border: 1px solid #E2D6C3; border-radius: 6px;
+    }
+    .medal-card.unlocked { background: #FFF9E2; border-color: #D9A938; }
+    .medal-seal {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 16px;
+      background: #E8DFD0; color: #7C7062; border: 2px solid #CFC2AE; cursor: pointer;
+    }
+    .medal-card.unlocked .medal-seal {
+      background: radial-gradient(circle at 35% 30%, #FFE694, #D49B27 70%, #9E6E10);
+      color: #4A2D05; border-color: #B47F16; box-shadow: 0 3px 8px rgba(180,127,22,0.35);
+    }
+
+    /* FOOTER */
+    .board-footer {
+      position: relative; z-index: 25; padding: 6px 16px 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: #FFF4E0; text-shadow: 0 1px 3px rgba(45,22,8,0.65); flex-shrink: 0;
+    }
+
+    /* MODALS & FORMS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(24,15,10,0.58); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .folio-sheet {
+      position: relative; width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+      background: var(--paper); border: 1px solid #D5C8B5; border-radius: 6px;
+      padding: 24px 24px 20px; box-shadow: 0 24px 54px rgba(0,0,0,0.45);
+    }
+    .folio-close {
+      position: absolute; top: 14px; right: 16px; border: 0; background: #ECE3D3;
+      color: var(--ink); font-weight: 700; font-size: 12px; padding: 5px 10px;
+      border-radius: 4px; cursor: pointer;
+    }
+    .field-label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 10px 0 4px; }
+    .field-input, .field-textarea, .field-select {
+      width: 100%; padding: 8px 10px; border: 1px solid #D5C8B5; border-radius: 5px;
+      background: #FFFFFF; color: var(--ink); font-family: var(--font-sans); font-size: 13px;
+    }
+    .field-textarea { min-height: 76px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-ink {
+      appearance: none; border: 0; background: #221E1B; color: #FFF7E2;
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+      padding: 7px 13px; border-radius: 5px; cursor: pointer;
+    }
+    .btn-ink:hover { background: #3A322C; }
+    .btn-paper {
+      appearance: none; border: 1px solid #CFC2AE; background: #FFFDF8; color: var(--ink);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+      padding: 7px 12px; border-radius: 5px; cursor: pointer;
+    }
+    .btn-paper:hover { background: #F4ECE0; }
+    .btn-danger {
+      appearance: none; border: 1px solid #E5B3B3; background: #FFF5F5; color: #A61D1D;
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+      padding: 7px 12px; border-radius: 5px; cursor: pointer;
+    }
+    .status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .status-pill {
+      border: 1px solid #CFC2AE; background: #FFFDF8; color: var(--ink-soft);
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .status-pill.active { background: #221E1B; color: #FFF7E2; border-color: #221E1B; }
+    .checklist-ul { list-style: none; padding: 0; margin: 8px 0 14px; display: flex; flex-direction: column; gap: 6px; }
+    .checklist-ul li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .checklist-ul li.done span { text-decoration: line-through; color: var(--muted); }
+    .chips-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip-opt {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      border-radius: 999px; border: 1px solid #D5C8B5; background: #FFFDF8; font-size: 12px; cursor: pointer;
+    }
+    .empty-board {
+      position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 10;
+    }
+    .empty-card {
+      pointer-events: auto; background: var(--paper); border: 1px solid #D9CEBE;
+      padding: 20px 24px; border-radius: 5px; max-width: 390px; text-align: center;
+      box-shadow: 0 10px 24px rgba(45,22,8,0.25); transform: rotate(-0.6deg);
+    }
+    pre.code-block {
+      background: #1B1512; color: #F4ECE1; padding: 12px; border-radius: 6px;
+      font-family: var(--font-mono); font-size: 11.5px; overflow-x: auto; white-space: pre;
+    }
+    .toast {
+      position: fixed; bottom: 22px; right: 24px; background: #221E1B; color: #FFF7E2;
+      font-size: 12.5px; font-weight: 600; padding: 9px 14px; border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35); opacity: 0; transform: translateY(8px);
+      pointer-events: none; transition: 0.2s ease; z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-left">
+      <span class="studio-tag">Tracker Board</span>
+      <span class="studio-title">Pizarra de Corcho &amp; Hoja de Avance</span>
+      <span class="studio-hint">· Arrastra sticky notes, conecta hilos y deja que los stats emerjan del trabajo</span>
+    </div>
+    <div class="studio-right">
+      <div class="mode-pill" id="layout-toggle">
+        <button class="mode-btn active" data-layout="web">Red / Árbol</button>
+        <button class="mode-btn" data-layout="columns">Columnas</button>
+      </div>
+      <button class="bar-btn" id="btn-mcp">{ } MCP</button>
+    </div>
+  </header>
+
+  <main class="board-stage">
+    <div class="wood-frame">
+      <section class="corkboard" id="corkboard">
+        <header class="board-topbar">
+          <div class="board-title-card" id="btn-header-summary" title="Ver hoja resumen del proyecto">
+            <span class="brass-tack"></span>
+            <div>
+              <div class="board-name" id="header-proj-name">Tracker Board</div>
+              <div class="board-sub" id="header-proj-sub">crea o selecciona un proyecto</div>
+            </div>
+            <span class="brass-tack"></span>
+          </div>
+
+          <nav class="board-nav">
+            <button class="board-tab active" data-tab="board">📌 Pizarra</button>
+            <button class="board-tab" data-tab="rpg" id="tab-rpg">🧭 Avance &amp; Stats</button>
+            <button class="board-tab" data-tab="global" id="tab-global">✨ Perfil Global</button>
+            <button class="board-tab" id="btn-toggle-done" title="Mostrar u ocultar tareas completadas en el árbol">👁 Completadas</button>
+            <button class="board-tab accent" id="btn-new-task">+ Nueva tarea</button>
+            <div class="board-search">
+              <span style="color:var(--muted);">⌕</span>
+              <input id="search-input" type="search" placeholder="Filtrar tareas…" />
+            </div>
+          </nav>
+        </header>
+        <div class="subproj-strip" id="subproj-strip"></div>
+
+        <div class="board-canvas" id="board-canvas">
+          <svg class="strings-svg" id="strings-svg" aria-hidden="true"></svg>
+
+          <aside class="projects-rail">
+            <div class="rail-chalk-label">Proyectos</div>
+            <div id="projects-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <form class="inline-proj-form" id="new-proj-form">
+              <input class="field-input" id="new-proj-name" placeholder="Nombre (ej. Mi App)" maxlength="70" required />
+              <input class="field-input" id="new-proj-sub" placeholder="Subtítulo opcional" maxlength="90" />
+              <div style="display:flex;gap:6px;">
+                <button class="btn-ink" type="submit" style="flex:1;">Crear</button>
+                <button class="btn-paper" type="button" id="btn-cancel-proj">Cancelar</button>
+              </div>
+            </form>
+            <button class="btn-add-sticky" id="btn-show-proj">+ Pegar proyecto</button>
+            <button class="btn-add-sticky" id="btn-show-completed-projs" style="display:none;font-size:14.5px;border-color:rgba(166,240,216,0.7);color:#DFFCF0;">✓ Completados (0)</button>
+            <div id="completed-projs-list" style="display:none;flex-direction:column;gap:8px;"></div>
+            <button class="btn-add-sticky" id="btn-show-archived" style="display:none;font-size:14.5px;opacity:0.85;">📦 Archivados (0)</button>
+            <div id="archived-list" style="display:none;flex-direction:column;gap:8px;"></div>
+          </aside>
+
+          <div class="cluster-zone" id="cluster-zone">
+            <div class="action-columns-bg" aria-hidden="true">
+              <div class="action-col"><div class="action-col-title">Pendiente</div></div>
+              <div class="action-col"><div class="action-col-title">En curso</div></div>
+              <div class="action-col"><div class="action-col-title">Bloqueado</div></div>
+              <div class="action-col"><div class="action-col-title">Completado</div></div>
+            </div>
+            <div id="notes-layer"></div>
+            <div class="completed-stack" id="completed-stack" style="display:none;" title="Abrir pila de hojas completadas">
+              <span class="pushpin pin-green"></span>
+              <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:#146342;text-transform:uppercase;">Pila completada</div>
+              <div style="font-family:var(--font-serif);font-size:16px;font-weight:700;margin:2px 0;" id="stack-count">0 hojas</div>
+              <div style="font-family:var(--font-hand);font-size:15px;color:#1E7E56;font-weight:700;" id="stack-xp">0 XP acumulados</div>
+            </div>
+            <div class="empty-board" id="empty-board" style="display:none;">
+              <div class="empty-card">
+                <h3 style="font-family:var(--font-serif);margin:0 0 6px;">Pizarra limpia</h3>
+                <p style="font-size:13px;color:var(--ink-soft);margin:0 0 12px;" id="empty-msg">
+                  Crea una tarea aquí o pídele a tu IA conectada por MCP que anote el foco de esta sesión.
+                </p>
+                <button class="btn-ink" id="btn-empty-new">+ Crear primera tarea</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RPG / EMERGENT PROGRESS OVERLAY -->
+          <section class="overlay-board" id="overlay-rpg">
+            <div class="rpg-grid">
+              <article class="paper-sheet graph-paper">
+                <span class="pushpin"></span>
+                <div class="sheet-head">
+                  <div>
+                    <h3 class="sheet-title" id="rpg-title">Hoja de Avance</h3>
+                    <p class="sheet-sub" id="rpg-sub">los ejes emergen del trabajo real</p>
+                  </div>
+                  <button class="btn-ink" id="btn-new-stat">+ Nuevo stat</button>
+                </div>
+                <div class="kpi-strip" id="rpg-kpis"></div>
+                <div id="rpg-hint"></div>
+                <div class="radar-wrap" id="radar-wrap"></div>
+                <div id="passive-stats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px;"></div>
+                <div class="stat-list" id="stat-list"></div>
+              </article>
+
+              <article class="paper-sheet">
+                <span class="pushpin pin-gold"></span>
+                <div class="sheet-head">
+                  <div>
+                    <h3 class="sheet-title">Medallas &amp; Logros</h3>
+                    <p class="sheet-sub">evidencia concreta de progreso</p>
+                  </div>
+                  <button class="btn-ink" id="btn-new-medal">+ Nueva medalla</button>
+                </div>
+                <div class="medal-list" id="medal-list"></div>
+
+                <hr style="border:0;border-top:1px dashed #D6C9B6;margin:18px 0 14px;" />
+                <div class="sheet-head" style="margin-bottom:6px;">
+                  <div>
+                    <h3 class="sheet-title" style="font-size:16.5px;">Bitácora de Logros</h3>
+                    <p class="sheet-sub" style="font-size:14.5px;">historial cronológico de tareas completadas</p>
+                  </div>
+                </div>
+                <div class="logbook-list" id="logbook-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- GLOBAL PROFILE / SELF-DISCOVERY OVERLAY -->
+          <section class="overlay-board" id="overlay-global">
+            <div class="rpg-grid">
+              <article class="paper-sheet graph-paper">
+                <span class="pushpin pin-blue"></span>
+                <div class="sheet-head">
+                  <div>
+                    <h3 class="sheet-title">Perfil Global · Autodescubrimiento</h3>
+                    <p class="sheet-sub">rasgos que emergen al conectar todos tus proyectos</p>
+                  </div>
+                  <button class="btn-ink" id="btn-new-global-stat">+ Nuevo stat global</button>
+                </div>
+                <div class="kpi-strip" id="global-kpis"></div>
+                <div id="global-hint"></div>
+                <div class="radar-wrap" id="global-radar-wrap"></div>
+                <div class="stat-list" id="global-stat-list"></div>
+              </article>
+
+              <article class="paper-sheet">
+                <span class="pushpin pin-gold"></span>
+                <div class="sheet-head">
+                  <div>
+                    <h3 class="sheet-title">Huella entre Proyectos</h3>
+                    <p class="sheet-sub">stats y logros recientes que alimentan tu perfil</p>
+                  </div>
+                </div>
+                <div class="field-label" style="margin-top:0;">Stats activos por proyecto</div>
+                <div id="global-pstats" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;"></div>
+                <div class="field-label">Últimos logros en todos los proyectos</div>
+                <div class="logbook-list" id="global-recent-list"></div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <footer class="board-footer">
+          <span id="footer-status">Listo</span>
+          <span id="footer-dir" style="font-family:var(--font-mono);font-size:10px;"></span>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <!-- TASK DETAIL FOLIO MODAL -->
+  <div class="modal-backdrop" id="modal-folio">
+    <article class="folio-sheet">
+      <span class="pushpin"></span>
+      <button class="folio-close" data-close="modal-folio">Cerrar ✕</button>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);" id="folio-meta"></div>
+      <h3 style="font-family:var(--font-serif);font-size:22px;margin:6px 0 4px;" id="folio-title"></h3>
+      <div class="status-pills" id="folio-statuses"></div>
+      <p style="font-size:13.5px;line-height:1.5;color:var(--ink-soft);white-space:pre-wrap;margin:8px 0;" id="folio-summary"></p>
+      <div id="folio-stats" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;"></div>
+      <div id="folio-deps" style="font-size:12px;color:var(--muted);margin:6px 0;"></div>
+      <div id="folio-check-wrap" style="margin-top:10px;">
+        <div class="field-label">Pasos / Checklist</div>
+        <ul class="checklist-ul" id="folio-checklist"></ul>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px;">
+        <button class="btn-danger" id="btn-delete-task">Eliminar</button>
+        <button class="btn-ink" id="btn-edit-task">Editar tarjeta</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- TASK CREATE/EDIT MODAL -->
+  <div class="modal-backdrop" id="modal-task">
+    <form class="folio-sheet" id="task-form">
+      <span class="pushpin pin-blue"></span>
+      <button class="folio-close" type="button" data-close="modal-task">Cerrar ✕</button>
+      <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 8px;" id="task-form-heading">Nueva tarea</h3>
+      <input type="hidden" id="tf-id" />
+      <label class="field-label">Título</label>
+      <input class="field-input" id="tf-title" maxlength="110" required />
+      <div class="form-row">
+        <div>
+          <label class="field-label">Estado</label>
+          <select class="field-select" id="tf-status">
+            <option value="todo">Pendiente</option>
+            <option value="doing">En curso</option>
+            <option value="blocked">Bloqueado</option>
+            <option value="done">Completado</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Tipo</label>
+          <select class="field-select" id="tf-kind">
+            <option value="quest">Misión / Tarea</option>
+            <option value="milestone">Hito principal</option>
+            <option value="side_quest">Extra / Mejora</option>
+            <option value="idea">Idea suelta</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="field-label">Peso XP</label>
+          <select class="field-select" id="tf-xp">
+            <option value="10">S · 10 XP</option>
+            <option value="25" selected>M · 25 XP</option>
+            <option value="50">L · 50 XP</option>
+            <option value="75">Hito · 75 XP</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Color</label>
+          <select class="field-select" id="tf-color">
+            <option value="yellow">Amarillo</option>
+            <option value="orange">Naranja</option>
+            <option value="mint">Menta</option>
+            <option value="blue">Azul</option>
+            <option value="pink">Rosa</option>
+            <option value="purple">Lavanda</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Subproyecto / Frente (opcional)</label>
+      <select class="field-select" id="tf-subproject"><option value="">General del proyecto</option></select>
+      <label class="field-label">Resumen / Notas</label>
+      <textarea class="field-textarea" id="tf-summary" maxlength="600"></textarea>
+      <label class="field-label">Checklist (una línea por paso)</label>
+      <textarea class="field-textarea" id="tf-checklist" placeholder="Paso 1&#10;Paso 2"></textarea>
+      <label class="field-label">Stats asociados (opcional)</label>
+      <div class="chips-pick" id="tf-stats"></div>
+      <label class="field-label">Depende de (dibuja hilo rojo en el árbol)</label>
+      <div class="chips-pick" id="tf-deps"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn-paper" type="button" data-close="modal-task">Cancelar</button>
+        <button class="btn-ink" type="submit">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- STAT MODAL -->
+  <div class="modal-backdrop" id="modal-stat">
+    <form class="folio-sheet" id="stat-form">
+      <span class="pushpin pin-green"></span>
+      <button class="folio-close" type="button" data-close="modal-stat">Cerrar ✕</button>
+      <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 8px;">Nuevo eje / stat emergente</h3>
+      <label class="field-label">Nombre</label>
+      <input class="field-input" id="sf-name" placeholder="ej. Marketing y Ventas, Calidad, UX" maxlength="40" required />
+      <label class="field-label">¿Qué evidencia este eje?</label>
+      <input class="field-input" id="sf-desc" placeholder="Opcional" maxlength="200" />
+      <label class="field-label">Tipo de eje</label>
+      <select class="field-select" id="sf-role">
+        <option value="base">Base (comparable entre proyectos)</option>
+        <option value="class">De clase ◆ (especial de este tipo de proyecto)</option>
+      </select>
+      <label class="field-label">Madurez inicial 0–99 (vacío = automático por tareas)</label>
+      <input class="field-input" id="sf-maturity" type="number" min="0" max="99" placeholder="Automático" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn-paper" type="button" data-close="modal-stat">Cancelar</button>
+        <button class="btn-ink" type="submit">Guardar stat</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MEDAL MODAL -->
+  <div class="modal-backdrop" id="modal-medal">
+    <form class="folio-sheet" id="medal-form">
+      <span class="pushpin pin-gold"></span>
+      <button class="folio-close" type="button" data-close="modal-medal">Cerrar ✕</button>
+      <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 8px;">Nueva medalla / logro</h3>
+      <label class="field-label">Título de la medalla</label>
+      <input class="field-input" id="mf-title" placeholder="ej. Primer lanzamiento en producción" maxlength="80" required />
+      <label class="field-label">Criterio de logro</label>
+      <input class="field-input" id="mf-criteria" placeholder="Qué tiene que pasar para desbloquearla" maxlength="220" />
+      <label class="field-label">Stat relacionado (opcional)</label>
+      <select class="field-select" id="mf-stat"><option value="">General del proyecto</option></select>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn-paper" type="button" data-close="modal-medal">Cancelar</button>
+        <button class="btn-ink" type="submit">Crear medalla</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PROJECT SUMMARY SHEET MODAL -->
+  <div class="modal-backdrop" id="modal-summary">
+    <article class="folio-sheet">
+      <span class="pushpin"></span>
+      <button class="folio-close" data-close="modal-summary">Cerrar ✕</button>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">HOJA RESUMEN DEL PROYECTO</div>
+      <h3 style="font-family:var(--font-serif);font-size:22px;margin:4px 0 2px;" id="sum-title"></h3>
+      <p style="font-family:var(--font-hand);font-size:16px;color:#9A3B26;font-weight:700;margin:0 0 12px;" id="sum-sub"></p>
+      <div class="kpi-strip" id="sum-kpis"></div>
+      <div id="sum-hint"></div>
+      <div id="sum-active-list"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;">
+          <button class="btn-paper" id="btn-sum-archive">Archivar</button>
+          <button class="btn-danger" id="btn-sum-delete">Eliminar proyecto</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-paper" id="btn-sum-to-rpg">Ver Avance &amp; Bitácora</button>
+          <button class="btn-ink" id="btn-sum-new-task">+ Nueva tarea</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- COMPLETED STACK MODAL -->
+  <div class="modal-backdrop" id="modal-completed">
+    <article class="folio-sheet">
+      <span class="pushpin pin-green"></span>
+      <button class="folio-close" data-close="modal-completed">Cerrar ✕</button>
+      <div style="font-family:var(--font-mono);font-size:11px;color:#146342;">PILA DE HOJAS COMPLETADAS</div>
+      <h3 style="font-family:var(--font-serif);font-size:21px;margin:4px 0 4px;" id="comp-title">Logros cerrados</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">Haz clic en cualquier hoja para ver detalles o devolverla a la pizarra activa.</p>
+      <div class="logbook-list" id="comp-list"></div>
+    </article>
+  </div>
+
+  <!-- SUBPROJECT MODAL -->
+  <div class="modal-backdrop" id="modal-subproject">
+    <form class="folio-sheet" id="subproject-form">
+      <span class="pushpin pin-blue"></span>
+      <button class="folio-close" type="button" data-close="modal-subproject">Cerrar ✕</button>
+      <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 8px;">Nuevo subproyecto / frente</h3>
+      <label class="field-label">Nombre del frente</label>
+      <input class="field-input" id="spf-name" placeholder="ej. Lanzamiento Play Store, Monetización" maxlength="45" required />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn-paper" type="button" data-close="modal-subproject">Cancelar</button>
+        <button class="btn-ink" type="submit">Crear subproyecto</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- GLOBAL STAT MODAL -->
+  <div class="modal-backdrop" id="modal-global-stat">
+    <form class="folio-sheet" id="global-stat-form">
+      <span class="pushpin pin-blue"></span>
+      <button class="folio-close" type="button" data-close="modal-global-stat">Cerrar ✕</button>
+      <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 8px;">Nuevo stat global de perfil</h3>
+      <label class="field-label">Rasgo o faceta emergente</label>
+      <input class="field-input" id="gsf-name" placeholder="ej. Vendedor, Arquitecto de Sistemas, Director de Arte" maxlength="45" required />
+      <label class="field-label">¿Qué patrón entre proyectos refleja?</label>
+      <input class="field-input" id="gsf-desc" placeholder="Opcional" maxlength="240" />
+      <label class="field-label">Madurez 0–99 (vacío = automático)</label>
+      <input class="field-input" id="gsf-maturity" type="number" min="0" max="99" placeholder="Automático" />
+      <label class="field-label">Vincular stats de proyectos existentes (opcional)</label>
+      <div class="chips-pick" id="gsf-links"></div>
+      <label class="field-label">Evidencia / observación inicial (opcional)</label>
+      <input class="field-input" id="gsf-evidence" placeholder="ej. Publicó y validó catálogos y lanzamiento en 2 proyectos" maxlength="200" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn-paper" type="button" data-close="modal-global-stat">Cancelar</button>
+        <button class="btn-ink" type="submit">Guardar stat global</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- STATS DETAIL / CALIBRATION MODAL -->
+  <div class="modal-backdrop" id="modal-stats-detail">
+    <article class="folio-sheet">
+      <span class="pushpin pin-green"></span>
+      <button class="folio-close" data-close="modal-stats-detail">Cerrar ✕</button>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">DETALLE Y CALIBRACIÓN (ESCALA 0–99)</div>
+      <h3 style="font-family:var(--font-serif);font-size:21px;margin:4px 0 4px;" id="sd-title">Ejes de desarrollo</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">0–25 Inicial · 26–50 Funcional · 51–75 Sólido · 76–99 Pulido. Deja el valor vacío para volver al cálculo automático.</p>
+      <div class="stat-list" id="sd-list"></div>
+    </article>
+  </div>
+
+  <!-- MCP CONFIG MODAL -->
+  <div class="modal-backdrop" id="modal-mcp">
+    <article class="folio-sheet">
+      <span class="pushpin"></span>
+      <button class="folio-close" data-close="modal-mcp">Cerrar ✕</button>
+      <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 6px;">Conectar Tracker Board por MCP</h3>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 10px;">
+        Acceso directo: agrega este bloque dentro de <code>mcpServers</code> en Antigravity (<code>~/.gemini/config/mcp_config.json</code>) o Claude Code (<code>.mcp.json</code>).
+      </p>
+      <pre class="code-block" id="mcp-json"></pre>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn-ink" id="btn-copy-mcp">Copiar JSON</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="toast" id="toast">Listo</div>
+
+  <script>
+    const TOKEN = "{{SESSION_TOKEN}}";
+    const STATUS_LABELS = { todo: 'Pendiente', doing: 'En curso', blocked: 'Bloqueado', done: 'Completado' };
+    const KIND_LABELS = { milestone: 'Hito', quest: 'Misión', side_quest: 'Extra', idea: 'Idea' };
+
+    const state = {
+      meta: null,
+      projects: [],
+      completedProjects: [],
+      archivedProjects: [],
+      showCompletedProjs: false,
+      showArchived: false,
+      activeProject: null,
+      activeSubproject: null,
+      board: null,
+      globalProfile: null,
+      tab: 'board',
+      layout: 'web',
+      showDoneOnBoard: false,
+      search: '',
+      dragging: false,
+      activeTaskId: null,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': TOKEN, ...(options.headers || {}) },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error en la operación');
+      return data;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); }));
+
+    async function loadMeta() {
+      state.meta = await api('/api/meta');
+      document.getElementById('footer-dir').textContent = state.meta.data_dir + ' · SQLite WAL';
+      document.getElementById('mcp-json').textContent = JSON.stringify(state.meta.mcp_config, null, 2);
+    }
+
+    async function loadProjects(preferred = null) {
+      const data = await api('/api/projects?archived=1');
+      state.projects = data.projects.filter(p => !p.archived_at && !p.completed);
+      state.completedProjects = data.projects.filter(p => !p.archived_at && p.completed);
+      state.archivedProjects = data.projects.filter(p => p.archived_at);
+      const selectable = [...state.projects, ...state.completedProjects];
+      if (preferred && selectable.some(p => p.id === preferred)) {
+        state.activeProject = preferred;
+      } else if (!selectable.some(p => p.id === state.activeProject)) {
+        state.activeProject = state.projects[0]?.id || state.completedProjects[0]?.id || null;
+      }
+      renderProjects();
+      if (state.activeProject) {
+        await loadBoard();
+      } else {
+        state.board = null;
+        renderBoard();
+      }
+    }
+
+    async function loadBoard() {
+      if (!state.activeProject) return;
+      const q = state.activeSubproject ? `?subproject=${encodeURIComponent(state.activeSubproject)}` : '';
+      state.board = await api(`/api/projects/${encodeURIComponent(state.activeProject)}/board${q}`);
+      if (state.activeSubproject && !(state.board.subprojects || []).some(s => s.id === state.activeSubproject)) {
+        state.activeSubproject = null;
+        state.board = await api(`/api/projects/${encodeURIComponent(state.activeProject)}/board`);
+      }
+      renderBoard();
+      if (state.tab === 'global') await loadGlobalProfile();
+    }
+
+    async function loadGlobalProfile() {
+      state.globalProfile = await api('/api/global-profile');
+      renderGlobalProfile();
+    }
+
+    function renderGlobalProfile() {
+      const g = state.globalProfile;
+      if (!g) return;
+      const s = g.summary;
+      document.getElementById('tab-global').textContent = `✨ Perfil Global (${s.active_global_stats})`;
+      document.getElementById('global-kpis').innerHTML = `
+        <div class="kpi-box"><div class="kpi-val">Nv. ${s.global_level}</div><div class="kpi-lbl">Nivel Global</div></div>
+        <div class="kpi-box"><div class="kpi-val">${s.total_xp}</div><div class="kpi-lbl">XP Total</div></div>
+        <div class="kpi-box"><div class="kpi-val">${s.completed_projects}/${s.total_projects}</div><div class="kpi-lbl">Proy. Cerrados</div></div>
+        <div class="kpi-box"><div class="kpi-val">${s.done_tasks}</div><div class="kpi-lbl">Logros</div></div>
+      `;
+      document.getElementById('global-hint').innerHTML = s.global_inference_hint
+        ? `<div class="hint-callout">✦ ${esc(s.global_inference_hint)}</div>`
+        : '';
+
+      const active = g.global_stats.filter(x => !x.archived);
+      const radarWrap = document.getElementById('global-radar-wrap');
+      const list = document.getElementById('global-stat-list');
+      if (active.length === 0) {
+        radarWrap.innerHTML = `<div style="padding:18px;text-align:center;font-size:13px;color:var(--muted);">
+          Tu perfil global aún está en blanco.<br/>
+          A medida que avances entre proyectos, tu IA podrá analizar patrones transversales y proponerte rasgos emergentes (p. ej. <em>Vendedor</em>, <em>Arquitecto</em>, <em>Artesano UI</em>).
+        </div>`;
+        list.innerHTML = '';
+      } else if (active.length < 3) {
+        radarWrap.innerHTML = `<div style="padding:10px;text-align:center;font-size:12px;color:var(--muted);">
+          Tienes ${active.length} ${active.length === 1 ? 'rasgo global activo' : 'rasgos globales activos'}. Con 3 o más se dibujará tu polígono global.
+        </div>`;
+        renderGlobalStatRows(active, list);
+      } else {
+        radarWrap.innerHTML = `<div style="width:100%;text-align:center;" id="global-radar-click" title="Clic para ver detalle y calibrar ejes">${buildRadarSvg(active)}<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Clic en el polígono para ver detalle, calibrar (0–99) o archivar ejes</div></div>`;
+        document.getElementById('global-radar-click').addEventListener('click', () => openStatsDetail('global'));
+        list.innerHTML = '';
+      }
+
+      const pstatsEl = document.getElementById('global-pstats');
+      pstatsEl.innerHTML = g.project_stats.length
+        ? g.project_stats.map(ps => `<span class="stat-chip"><span class="subproj-dot" style="background:${esc(ps.color)};margin-right:4px;"></span>${esc(ps.project_name)} · ${esc(ps.name)} (${ps.xp} XP)</span>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);">Aún no hay stats definidos en tus proyectos.</span>';
+
+      const recentEl = document.getElementById('global-recent-list');
+      recentEl.innerHTML = g.recent_achievements.length
+        ? g.recent_achievements.map(a => `
+            <div class="logbook-item" style="cursor:default;">
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:12.5px;">✓ ${esc(a.title)}</div>
+                <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;">${esc(a.project_name)} · ${(a.completed_at || '').slice(0, 10)}</div>
+              </div>
+              <span class="sticky-xp" style="flex-shrink:0;">+${a.xp} XP</span>
+            </div>
+          `).join('')
+        : '<div style="padding:12px;text-align:center;font-size:12.5px;color:var(--muted);">Sin logros completados todavía.</div>';
+    }
+
+    function renderProjects() {
+      const list = document.getElementById('projects-list');
+      list.innerHTML = state.projects.map((p, idx) => {
+        const pins = ['', 'pin-gold', 'pin-green', 'pin-blue'];
+        const active = p.id === state.activeProject ? 'active' : '';
+        return `
+          <article class="project-sticky ${active}" data-proj="${esc(p.id)}" title="${active ? 'Clic para ver hoja resumen' : 'Seleccionar proyecto'}">
+            <span class="pushpin ${pins[idx % pins.length]}"></span>
+            <h2 class="proj-st-title">${esc(p.name)}</h2>
+            <div class="proj-st-hand">${esc(p.subtitle || p.id)}</div>
+            <div class="proj-st-meta">
+              <span>${p.done_tasks}/${p.total_tasks} hechas</span>
+              <span>${active ? '📄 resumen' : p.doing_tasks + ' activas'}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+      list.querySelectorAll('.project-sticky').forEach(el => {
+        el.addEventListener('click', async () => {
+          if (state.activeProject === el.dataset.proj) {
+            openProjectSummary();
+            return;
+          }
+          state.activeProject = el.dataset.proj;
+          state.activeSubproject = null;
+          renderProjects();
+          await loadBoard();
+        });
+      });
+
+      const compBtn = document.getElementById('btn-show-completed-projs');
+      const compList = document.getElementById('completed-projs-list');
+      if (state.completedProjects.length) {
+        compBtn.style.display = 'block';
+        compBtn.textContent = `✓ Completados (${state.completedProjects.length})`;
+        compList.style.display = state.showCompletedProjs ? 'flex' : 'none';
+        compList.innerHTML = state.completedProjects.map(p => {
+          const isAct = p.id === state.activeProject;
+          return `
+            <div style="background:${isAct ? '#DCFCE7' : 'rgba(230,248,238,0.9)'};border:1px solid ${isAct ? '#1E7E56' : '#7FC9AD'};border-radius:4px;padding:8px 10px;font-size:12px;cursor:pointer;" data-open-comp-proj="${esc(p.id)}">
+              <div style="font-weight:700;color:#145338;">✓ ${esc(p.name)}</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:#1E7E56;margin-top:2px;">${p.done_tasks}/${p.total_tasks} hechas · clic para abrir</div>
+            </div>
+          `;
+        }).join('');
+        compList.querySelectorAll('[data-open-comp-proj]').forEach(el => {
+          el.addEventListener('click', async () => {
+            if (state.activeProject === el.dataset.openCompProj) {
+              openProjectSummary();
+              return;
+            }
+            state.activeProject = el.dataset.openCompProj;
+            state.activeSubproject = null;
+            renderProjects();
+            await loadBoard();
+          });
+        });
+      } else {
+        compBtn.style.display = 'none';
+        compList.style.display = 'none';
+        state.showCompletedProjs = false;
+      }
+
+      const archBtn = document.getElementById('btn-show-archived');
+      const archList = document.getElementById('archived-list');
+      if (state.archivedProjects.length) {
+        archBtn.style.display = 'block';
+        archBtn.textContent = `📦 Archivados (${state.archivedProjects.length})`;
+        archList.style.display = state.showArchived ? 'flex' : 'none';
+        archList.innerHTML = state.archivedProjects.map(p => `
+          <div style="background:rgba(252,249,242,0.85);border:1px solid #D9CEBE;border-radius:4px;padding:8px 10px;font-size:12px;">
+            <div style="font-weight:700;margin-bottom:5px;">${esc(p.name)}</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-paper" style="padding:3px 7px;font-size:10.5px;flex:1;" data-restore-proj="${esc(p.id)}">Restaurar</button>
+              <button class="btn-danger" style="padding:3px 7px;font-size:10.5px;" data-purge-proj="${esc(p.id)}">Eliminar</button>
+            </div>
+          </div>
+        `).join('');
+        archList.querySelectorAll('[data-restore-proj]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await api(`/api/projects/${encodeURIComponent(btn.dataset.restoreProj)}/archive`, {
+              method: 'POST', body: JSON.stringify({ archived: false }),
+            });
+            showToast('Proyecto restaurado');
+            await loadProjects(btn.dataset.restoreProj);
+          });
+        });
+        archList.querySelectorAll('[data-purge-proj]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const p = state.archivedProjects.find(x => x.id === btn.dataset.purgeProj);
+            if (!confirm(`¿Eliminar permanentemente «${p?.name || btn.dataset.purgeProj}» y todas sus tareas, stats y medallas?`)) return;
+            await api(`/api/projects/${encodeURIComponent(btn.dataset.purgeProj)}`, { method: 'DELETE' });
+            showToast('Proyecto eliminado permanentemente');
+            await loadProjects();
+          });
+        });
+      } else {
+        archBtn.style.display = 'none';
+        archList.style.display = 'none';
+        state.showArchived = false;
+      }
+    }
+
+    function renderSubprojects() {
+      const strip = document.getElementById('subproj-strip');
+      const b = state.board;
+      if (!b) { strip.innerHTML = ''; return; }
+      const subs = b.subprojects || [];
+      let html = `<button class="subproj-pill ${!state.activeSubproject ? 'active' : ''}" data-sub="">Todo</button>`;
+      subs.forEach(s => {
+        const act = state.activeSubproject === s.id ? 'active' : '';
+        html += `<button class="subproj-pill ${act}" data-sub="${esc(s.id)}"><span class="subproj-dot" style="background:${esc(s.color)};"></span>${esc(s.name)} (${s.active_tasks})</button>`;
+      });
+      html += `<button class="subproj-pill add" id="btn-add-subproj">+ Subproyecto</button>`;
+      strip.innerHTML = html;
+      strip.querySelectorAll('[data-sub]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          state.activeSubproject = btn.dataset.sub || null;
+          await loadBoard();
+        });
+      });
+      document.getElementById('btn-add-subproj').addEventListener('click', () => {
+        document.getElementById('subproject-form').reset();
+        openModal('modal-subproject');
+      });
+    }
+
+    function renderBoard() {
+      const cork = document.getElementById('corkboard');
+      cork.classList.toggle('columns-mode', state.layout === 'columns');
+      const b = state.board;
+      document.getElementById('header-proj-name').textContent = b ? b.project.name : 'Tracker Board';
+      document.getElementById('header-proj-sub').textContent = b
+        ? `Nivel ${b.summary.project_level} · ${b.summary.total_xp} XP · ${b.summary.completion_pct}% · clic para resumen`
+        : 'pega tu primer proyecto a la izquierda';
+      document.getElementById('tab-rpg').textContent = b
+        ? `🧭 Avance (${b.summary.active_stats} stats · ${b.summary.unlocked_medals}/${b.summary.total_medals} 🏅)`
+        : '🧭 Avance & Stats';
+      const toggleDoneBtn = document.getElementById('btn-toggle-done');
+      toggleDoneBtn.classList.toggle('active', state.showDoneOnBoard);
+      toggleDoneBtn.style.display = state.layout === 'web' && b ? 'inline-block' : 'none';
+      renderSubprojects();
+
+      const layer = document.getElementById('notes-layer');
+      const empty = document.getElementById('empty-board');
+      const svg = document.getElementById('strings-svg');
+      const stack = document.getElementById('completed-stack');
+
+      if (!b) {
+        layer.innerHTML = '';
+        svg.innerHTML = '';
+        stack.style.display = 'none';
+        empty.style.display = 'grid';
+        document.getElementById('empty-msg').textContent = 'Crea un proyecto a la izquierda (o desde un chat con create_project) para empezar.';
+        document.getElementById('btn-empty-new').style.display = 'none';
+        document.getElementById('footer-status').textContent = 'Sin proyectos aún';
+        renderRpg();
+        return;
+      }
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = b.tasks.filter(t => !q || (t.title + ' ' + t.summary + ' ' + t.id).toLowerCase().includes(q));
+      const doneTasks = filtered.filter(t => t.status === 'done');
+      const activeTasks = filtered.filter(t => t.status !== 'done');
+      const visibleTasks = state.layout === 'columns'
+        ? filtered
+        : (state.showDoneOnBoard ? filtered : activeTasks);
+
+      if (state.layout === 'web' && doneTasks.length > 0 && !state.showDoneOnBoard) {
+        const doneXp = doneTasks.reduce((acc, t) => acc + t.xp, 0);
+        document.getElementById('stack-count').textContent = `${doneTasks.length} ${doneTasks.length === 1 ? 'hoja' : 'hojas'}`;
+        document.getElementById('stack-xp').textContent = `${doneXp} XP acumulados`;
+        stack.style.display = 'block';
+      } else {
+        stack.style.display = 'none';
+      }
+
+      const statMap = Object.fromEntries(b.stats.map(s => [s.id, s]));
+      const subMap = Object.fromEntries((b.subprojects || []).map(s => [s.id, s]));
+
+      if (!visibleTasks.length) {
+        layer.innerHTML = '';
+        svg.innerHTML = '';
+        empty.style.display = 'grid';
+        document.getElementById('empty-msg').textContent = q
+          ? 'No hay tareas que coincidan con ese filtro.'
+          : (doneTasks.length
+            ? `¡Todo completado aquí! Tienes ${doneTasks.length} hojas guardadas en la pila.`
+            : 'Pizarra limpia. Crea una tarea aquí o acuerda el foco de la sesión con tu IA por MCP.');
+        document.getElementById('btn-empty-new').style.display = q ? 'none' : 'inline-block';
+      } else {
+        empty.style.display = 'none';
+        const renderCard = (t) => {
+          const pinClass = t.status === 'done' ? 'pin-green' : t.status === 'doing' ? '' : t.status === 'blocked' ? 'pin-gold' : 'pin-blue';
+          const doneSteps = t.checklist.filter(c => c.done).length;
+          const checkBadge = t.checklist.length ? `<span class="check-mini">☑ ${doneSteps}/${t.checklist.length}</span>` : '';
+          const subChip = (!state.activeSubproject && t.subproject_id && subMap[t.subproject_id])
+            ? `<span class="stat-chip" style="border-color:${esc(subMap[t.subproject_id].color)};">${esc(subMap[t.subproject_id].name)}</span>`
+            : '';
+          const chips = subChip + t.stat_ids.map(sid => statMap[sid] ? `<span class="stat-chip">${esc(statMap[sid].name)}</span>` : '').join('');
+          const compactCls = (state.layout === 'web' && t.status === 'done') ? 'compact-done' : '';
+          const styleAttr = state.layout === 'web'
+            ? `left:${t.pos_x ?? 10}%; top:${t.pos_y ?? 10}%; transform:rotate(${t.rot ?? 0}deg);`
+            : '';
+          return `
+            <article class="sticky st-${esc(t.color)} ${t.status === 'done' ? 'is-done' : ''} ${compactCls}" data-task="${esc(t.id)}" style="${styleAttr}">
+              <span class="pushpin ${pinClass}"></span>
+              <div class="sticky-head">
+                <span class="sticky-badge ${esc(t.status)}">${STATUS_LABELS[t.status]}</span>
+                <span class="sticky-xp">${KIND_LABELS[t.kind]} · ${t.xp} XP</span>
+              </div>
+              <h3 class="sticky-title">${esc(t.title)}</h3>
+              ${t.summary ? `<p class="sticky-summary">${esc(t.summary)}</p>` : ''}
+              <div class="sticky-foot">
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">${chips}</div>
+                ${checkBadge}
+              </div>
+            </article>
+          `;
+        };
+
+        if (state.layout === 'columns') {
+          layer.innerHTML = ['todo', 'doing', 'blocked', 'done'].map(st =>
+            `<div class="col-bucket">${visibleTasks.filter(t => t.status === st).map(renderCard).join('')}</div>`
+          ).join('');
+        } else {
+          layer.innerHTML = visibleTasks.map(renderCard).join('');
+        }
+        bindStickyEvents();
+        requestAnimationFrame(drawStrings);
+      }
+
+      document.getElementById('footer-status').textContent =
+        `${b.project.name} · ${b.summary.doing} en curso · ${b.summary.done}/${b.summary.total_tasks} completadas · ${b.summary.total_xp} XP`;
+      renderRpg();
+    }
+
+    function bindStickyEvents() {
+      document.querySelectorAll('#notes-layer .sticky').forEach(el => {
+        const taskId = el.dataset.task;
+        if (state.layout === 'columns') {
+          el.addEventListener('click', () => openFolio(taskId));
+          return;
+        }
+        let startX, startY, origLeft, origTop, moved = false;
+        el.addEventListener('pointerdown', e => {
+          if (e.button !== 0) return;
+          const zone = document.getElementById('cluster-zone').getBoundingClientRect();
+          startX = e.clientX; startY = e.clientY;
+          origLeft = parseFloat(el.style.left) || 10;
+          origTop = parseFloat(el.style.top) || 10;
+          moved = false;
+          state.dragging = true;
+          el.setPointerCapture(e.pointerId);
+          const onMove = ev => {
+            const dx = ev.clientX - startX, dy = ev.clientY - startY;
+            if (Math.hypot(dx, dy) > 4) moved = true;
+            if (!moved) return;
+            const nx = Math.max(1, Math.min(76, origLeft + (dx / zone.width) * 100));
+            const ny = Math.max(2, Math.min(82, origTop + (dy / zone.height) * 100));
+            el.style.left = nx.toFixed(1) + '%';
+            el.style.top = ny.toFixed(1) + '%';
+            drawStrings();
+          };
+          const onUp = async ev => {
+            el.releasePointerCapture(ev.pointerId);
+            el.removeEventListener('pointermove', onMove);
+            el.removeEventListener('pointerup', onUp);
+            state.dragging = false;
+            if (!moved) {
+              openFolio(taskId);
+              return;
+            }
+            const px = parseFloat(el.style.left), py = parseFloat(el.style.top);
+            try {
+              await api(`/api/projects/${encodeURIComponent(state.activeProject)}/tasks/${encodeURIComponent(taskId)}/move`, {
+                method: 'POST', body: JSON.stringify({ pos_x: px, pos_y: py }),
+              });
+              const t = state.board?.tasks.find(x => x.id === taskId);
+              if (t) { t.pos_x = px; t.pos_y = py; }
+            } catch (err) { showToast(err.message); }
+          };
+          el.addEventListener('pointermove', onMove);
+          el.addEventListener('pointerup', onUp);
+        });
+      });
+    }
+
+    function drawStrings() {
+      const svg = document.getElementById('strings-svg');
+      if (state.layout !== 'web' || state.tab !== 'board' || !state.board) {
+        svg.innerHTML = '';
+        return;
+      }
+      const canvasRect = document.getElementById('board-canvas').getBoundingClientRect();
+      const projEl = document.querySelector(`.project-sticky[data-proj="${CSS.escape(state.activeProject)}"]`);
+      const pinPos = (el) => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.left - canvasRect.left + r.width / 2, y: r.top - canvasRect.top + 3 };
+      };
+      const origin = pinPos(projEl);
+      const cards = Object.fromEntries(
+        Array.from(document.querySelectorAll('#notes-layer .sticky')).map(el => [el.dataset.task, el])
+      );
+      let paths = '';
+      const addCurve = (a, b, cls = '') => {
+        if (!a || !b) return;
+        const mx = (a.x + b.x) / 2;
+        const sag = Math.min(46, Math.hypot(b.x - a.x, b.y - a.y) * 0.14);
+        const my = (a.y + b.y) / 2 + sag;
+        const d = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+        paths += `<path class="yarn-shadow" d="${d}"/><path class="yarn-path ${cls}" d="${d}"/>`;
+      };
+      state.board.tasks.forEach(t => {
+        const target = pinPos(cards[t.id]);
+        if (!target) return;
+        const cls = t.status === 'done' ? 'done' : '';
+        const validDeps = (t.depends_on || []).filter(d => cards[d]);
+        if (validDeps.length) {
+          validDeps.forEach(depId => addCurve(pinPos(cards[depId]), target, cls || 'dep'));
+        } else {
+          addCurve(origin, target, cls);
+        }
+      });
+      svg.innerHTML = paths;
+    }
+
+    function renderRpg() {
+      const b = state.board;
+      const kpis = document.getElementById('rpg-kpis');
+      const hintBox = document.getElementById('rpg-hint');
+      const radarWrap = document.getElementById('radar-wrap');
+      const statList = document.getElementById('stat-list');
+      const medalList = document.getElementById('medal-list');
+      if (!b) {
+        kpis.innerHTML = ''; hintBox.innerHTML = ''; radarWrap.innerHTML = ''; statList.innerHTML = ''; medalList.innerHTML = '';
+        return;
+      }
+      document.getElementById('rpg-title').textContent = `Hoja de Avance · ${b.project.name}`;
+      kpis.innerHTML = `
+        <div class="kpi-box"><div class="kpi-val">Nv. ${b.summary.project_level}</div><div class="kpi-lbl">Nivel</div></div>
+        <div class="kpi-box"><div class="kpi-val">${b.summary.total_xp}</div><div class="kpi-lbl">XP Total</div></div>
+        <div class="kpi-box"><div class="kpi-val">${b.summary.completion_pct}%</div><div class="kpi-lbl">Avance</div></div>
+        <div class="kpi-box"><div class="kpi-val">${b.summary.unlocked_medals}/${b.summary.total_medals}</div><div class="kpi-lbl">Medallas</div></div>
+      `;
+
+      let hints = '';
+      if (b.summary.stat_inference_hint) {
+        hints += `<div class="hint-callout">✦ ${esc(b.summary.stat_inference_hint)}</div>`;
+      }
+      if (b.summary.weakest_stat) {
+        hints += `<div class="hint-callout" style="background:#EEF5FF;border-left-color:#2D6CDF;">Área menos desarrollada hoy: <strong>${esc(b.summary.weakest_stat.name)}</strong> (${b.summary.weakest_stat.score}/99 · ${esc(b.summary.weakest_stat.band)}). Sin presión — solo una señal para decidir dónde enfocar la próxima sesión.</div>`;
+      }
+      hintBox.innerHTML = hints;
+
+      const nonArchived = b.stats.filter(s => !s.archived);
+      const activeStats = nonArchived.filter(s => s.role !== 'passive');
+      const passiveStats = nonArchived.filter(s => s.role === 'passive');
+      const passiveEl = document.getElementById('passive-stats');
+      passiveEl.innerHTML = passiveStats.map(s =>
+        `<button class="stat-chip" style="background:#FFF8DC;border-color:#D49B27;color:#5A3806;cursor:pointer;" data-open-passive="1" title="Pasiva consolidada — clic para ver o reactivar">✦ ${esc(s.name)} Nv.${s.tier || 1} · ${s.score}/99</button>`
+      ).join('');
+      passiveEl.querySelectorAll('[data-open-passive]').forEach(btn => btn.addEventListener('click', () => openStatsDetail('project')));
+
+      if (activeStats.length === 0) {
+        radarWrap.innerHTML = `<div style="padding:18px;text-align:center;font-size:13px;color:var(--muted);">
+          Aún no hay ejes/stats activos en el polígono.<br/>
+          Conforme avances en tareas con tu IA, los ejes emergerán del trabajo real (y a partir de 3 ejes aparecerá el polígono).
+        </div>`;
+        statList.innerHTML = '';
+      } else if (activeStats.length < 3) {
+        radarWrap.innerHTML = `<div style="padding:10px;text-align:center;font-size:12px;color:var(--muted);">
+          Tienes ${activeStats.length} ${activeStats.length === 1 ? 'eje activo' : 'ejes activos'}. Con 3 o más ejes se dibujará automáticamente el polígono de madurez.
+        </div>`;
+        renderProjectStatRows(activeStats, statList);
+      } else {
+        radarWrap.innerHTML = `<div style="width:100%;text-align:center;" id="proj-radar-click" title="Clic para ver barras, calibrar madurez o cristalizar ejes">${buildRadarSvg(activeStats)}<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">● Base · ◆ De clase — Clic en el polígono para calibrar (0–99), subir nivel o cristalizar</div></div>`;
+        document.getElementById('proj-radar-click').addEventListener('click', () => openStatsDetail('project'));
+        statList.innerHTML = '';
+      }
+
+      if (!b.medals.length) {
+        medalList.innerHTML = `<div style="padding:16px;text-align:center;font-size:13px;color:var(--muted);">
+          Sin medallas todavía. Define hitos que te importe celebrar (p. ej. "Primera demo real" o "Catálogo publicado").
+        </div>`;
+      } else {
+        const statMap = Object.fromEntries(b.stats.map(s => [s.id, s]));
+        medalList.innerHTML = b.medals.map(m => `
+          <div class="medal-card ${m.unlocked ? 'unlocked' : ''}">
+            <button class="medal-seal" title="Marcar / desmarcar logro" data-toggle-medal="${esc(m.id)}">${m.unlocked ? '🏅' : '○'}</button>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:13.5px;">${esc(m.title)}</div>
+              ${m.criteria ? `<div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${esc(m.criteria)}</div>` : ''}
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:4px;">
+                ${m.stat_id && statMap[m.stat_id] ? esc(statMap[m.stat_id].name) + ' · ' : ''}${m.unlocked ? 'Desbloqueada' : 'Por lograr'}
+              </div>
+            </div>
+            <button class="btn-paper" style="padding:2px 7px;font-size:10.5px;" data-del-medal="${esc(m.id)}">✕</button>
+          </div>
+        `).join('');
+
+        medalList.querySelectorAll('[data-toggle-medal]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const m = b.medals.find(x => x.id === btn.dataset.toggleMedal);
+            await api(`/api/projects/${encodeURIComponent(state.activeProject)}/medals`, {
+              method: 'POST',
+              body: JSON.stringify({ id: m.id, title: m.title, criteria: m.criteria, stat_id: m.stat_id, unlocked: !m.unlocked }),
+            });
+            showToast(!m.unlocked ? 'Medalla desbloqueada 🏅' : 'Medalla marcada como pendiente');
+            await loadBoard();
+          });
+        });
+        medalList.querySelectorAll('[data-del-medal]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await api(`/api/projects/${encodeURIComponent(state.activeProject)}/medals/${encodeURIComponent(btn.dataset.delMedal)}`, { method: 'DELETE' });
+            showToast('Medalla eliminada');
+            await loadBoard();
+          });
+        });
+      }
+
+      renderLogbook(b, document.getElementById('logbook-list'));
+    }
+
+    function renderLogbook(b, container) {
+      if (!container) return;
+      const done = (b?.tasks || []).filter(t => t.status === 'done');
+      if (!done.length) {
+        container.innerHTML = `<div style="padding:14px;text-align:center;font-size:12.5px;color:var(--muted);">
+          Todavía no hay tareas completadas aquí. Cuando cierres una tarjeta, aparecerá en esta bitácora.
+        </div>`;
+        return;
+      }
+      const subMap = Object.fromEntries((b.subprojects || []).map(s => [s.id, s]));
+      container.innerHTML = done.map(t => {
+        const dt = (t.completed_at || t.updated_at || '').slice(0, 10);
+        const subLbl = t.subproject_id && subMap[t.subproject_id] ? ` · ${subMap[t.subproject_id].name}` : '';
+        return `
+          <div class="logbook-item" data-open-task="${esc(t.id)}">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:13px;">✓ ${esc(t.title)}</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;">${dt}${esc(subLbl)}</div>
+            </div>
+            <span class="sticky-xp" style="flex-shrink:0;">+${t.xp} XP</span>
+          </div>
+        `;
+      }).join('');
+      container.querySelectorAll('[data-open-task]').forEach(el => {
+        el.addEventListener('click', () => {
+          closeModal('modal-completed');
+          openFolio(el.dataset.openTask);
+        });
+      });
+    }
+
+    function openCompletedStack() {
+      const b = state.board;
+      if (!b) return;
+      const done = b.tasks.filter(t => t.status === 'done');
+      document.getElementById('comp-title').textContent = `${b.project.name} · ${done.length} completadas`;
+      renderLogbook(b, document.getElementById('comp-list'));
+      openModal('modal-completed');
+    }
+
+    function openProjectSummary() {
+      const b = state.board;
+      if (!b) return;
+      document.getElementById('sum-title').textContent = b.project.name;
+      const activeSub = (b.subprojects || []).find(s => s.id === state.activeSubproject);
+      document.getElementById('sum-sub').textContent = activeSub
+        ? `Subproyecto: ${activeSub.name}`
+        : (b.project.subtitle || 'Resumen ejecutivo de tareas activas');
+      document.getElementById('sum-kpis').innerHTML = `
+        <div class="kpi-box"><div class="kpi-val">${b.summary.doing}</div><div class="kpi-lbl">En curso</div></div>
+        <div class="kpi-box"><div class="kpi-val">${b.summary.blocked}</div><div class="kpi-lbl">Bloqueadas</div></div>
+        <div class="kpi-box"><div class="kpi-val">${b.summary.todo}</div><div class="kpi-lbl">Pendientes</div></div>
+        <div class="kpi-box"><div class="kpi-val">${b.summary.completion_pct}%</div><div class="kpi-lbl">Avance</div></div>
+      `;
+      let hint = '';
+      if (b.summary.weakest_stat) {
+        hint = `<div class="hint-callout" style="background:#EEF5FF;border-left-color:#2D6CDF;">Área menos desarrollada: <strong>${esc(b.summary.weakest_stat.name)}</strong> (${b.summary.weakest_stat.score}/99 · ${esc(b.summary.weakest_stat.band)}).</div>`;
+      }
+      document.getElementById('sum-hint').innerHTML = hint;
+
+      const groups = [
+        ['doing', '🔥 En curso'],
+        ['blocked', '⛔ Bloqueadas'],
+        ['todo', '○ Pendientes'],
+      ];
+      const listEl = document.getElementById('sum-active-list');
+      const activeTotal = b.tasks.filter(t => t.status !== 'done').length;
+      if (!activeTotal) {
+        listEl.innerHTML = `<div style="padding:14px;text-align:center;font-size:13px;color:var(--muted);">¡No hay tareas pendientes! Todo lo registrado está completado.</div>`;
+      } else {
+        listEl.innerHTML = groups.map(([st, label]) => {
+          const items = b.tasks.filter(t => t.status === st);
+          if (!items.length) return '';
+          return `
+            <div class="summary-group">
+              <div class="summary-group-title">${label} (${items.length})</div>
+              ${items.map(t => `
+                <div class="summary-row">
+                  <input type="checkbox" data-quick-done="${esc(t.id)}" title="Marcar como completada" />
+                  <span class="summary-row-title" data-sum-open="${esc(t.id)}">${esc(t.title)}</span>
+                  <span class="sticky-xp">${t.xp} XP</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }).join('');
+        listEl.querySelectorAll('[data-quick-done]').forEach(cb => {
+          cb.addEventListener('change', async () => {
+            await api(`/api/projects/${encodeURIComponent(state.activeProject)}/tasks/${encodeURIComponent(cb.dataset.quickDone)}/move`, {
+              method: 'POST', body: JSON.stringify({ status: 'done' }),
+            });
+            showToast('Tarea completada y movida a la pila ✓');
+            await loadProjects(state.activeProject);
+            openProjectSummary();
+          });
+        });
+        listEl.querySelectorAll('[data-sum-open]').forEach(el => {
+          el.addEventListener('click', () => {
+            closeModal('modal-summary');
+            openFolio(el.dataset.sumOpen);
+          });
+        });
+      }
+      openModal('modal-summary');
+    }
+
+    function renderProjectStatRows(activeStats, container) {
+      container.innerHTML = activeStats.map(s => `
+        <div class="stat-row">
+          <div class="stat-row-top">
+            <div class="stat-name"><span class="stat-dot" style="background:${esc(s.color)};"></span>${s.role === 'class' ? '◆ ' : s.role === 'passive' ? '✦ ' : ''}${esc(s.name)} <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);">Nv.${s.tier || 1}${s.tier_label ? ' · ' + esc(s.tier_label) : ''} · ${s.score}/99 (${esc(s.band)})</span></div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <select data-role-stat="${esc(s.id)}" style="padding:2px 4px;border:1px solid #D5C8B5;border-radius:4px;font-size:10.5px;background:#FFF;" title="Tipo de eje">
+                <option value="base" ${s.role === 'base' ? 'selected' : ''}>Base</option>
+                <option value="class" ${s.role === 'class' ? 'selected' : ''}>Clase ◆</option>
+                <option value="passive" ${s.role === 'passive' ? 'selected' : ''}>Pasiva ✦</option>
+              </select>
+              <input type="number" min="1" max="10" value="${s.tier || 1}" data-tier-stat="${esc(s.id)}" style="width:44px;padding:2px 4px;border:1px solid #D5C8B5;border-radius:4px;font-family:var(--font-mono);font-size:11px;" title="Nivel de alcance (Nv. 1..10)" />
+              <input type="number" min="0" max="99" value="${s.maturity ?? ''}" placeholder="auto" data-mat-stat="${esc(s.id)}" style="width:52px;padding:2px 5px;border:1px solid #D5C8B5;border-radius:4px;font-family:var(--font-mono);font-size:11px;" title="Calibrar madurez 0-99 (vacío = auto)" />
+              <button class="btn-paper" style="padding:2px 7px;font-size:10.5px;" data-archive-stat="${esc(s.id)}">Archivar</button>
+            </div>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${s.progress_pct}%;background:${esc(s.color)};"></div></div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:4px;">${s.done_count}/${s.total_count} tareas · ${s.xp} XP hechos${s.pending_xp ? ` · ${s.pending_xp} XP pendientes` : ''}</div>
+          ${s.description ? `<div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px;">${esc(s.description)}</div>` : ''}
+        </div>
+      `).join('');
+      const saveRow = async (sid, patch) => {
+        const s = state.board?.stats.find(x => x.id === sid);
+        if (!s) return;
+        await api(`/api/projects/${encodeURIComponent(state.activeProject)}/stats`, {
+          method: 'POST',
+          body: JSON.stringify({ id: s.id, name: s.name, description: s.description, color: s.color, target_xp: s.target_xp, ...patch }),
+        });
+        await loadBoard();
+        if (document.getElementById('modal-stats-detail').classList.contains('open')) openStatsDetail('project');
+      };
+      container.querySelectorAll('[data-role-stat]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          await saveRow(sel.dataset.roleStat, { role: sel.value });
+          showToast(sel.value === 'passive' ? 'Eje cristalizado como pasiva ✦' : `Tipo actualizado a ${sel.value}`);
+        });
+      });
+      container.querySelectorAll('[data-tier-stat]').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const val = Math.max(1, Math.min(10, Number(inp.value || 1)));
+          await saveRow(inp.dataset.tierStat, { tier: val });
+          showToast(`Nivel de alcance actualizado a Nv.${val}`);
+        });
+      });
+      container.querySelectorAll('[data-mat-stat]').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const val = inp.value.trim() === '' ? null : Number(inp.value);
+          await saveRow(inp.dataset.matStat, { maturity: val });
+          showToast(val === null ? 'Madurez en modo automático' : `Madurez calibrada a ${val}/99`);
+        });
+      });
+      container.querySelectorAll('[data-archive-stat]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await api(`/api/projects/${encodeURIComponent(state.activeProject)}/stats/${encodeURIComponent(btn.dataset.archiveStat)}/archive`, {
+            method: 'POST', body: JSON.stringify({ archived: true }),
+          });
+          showToast('Stat archivado (las tareas se conservan)');
+          await loadBoard();
+          if (document.getElementById('modal-stats-detail').classList.contains('open')) openStatsDetail('project');
+        });
+      });
+    }
+
+    function renderGlobalStatRows(activeStats, container) {
+      container.innerHTML = activeStats.map(st => {
+        const linkedHtml = (st.linked_details || []).map(d =>
+          `<span class="stat-chip">${esc(d.project_name)}: ${esc(d.name)} (${d.xp} XP)</span>`
+        ).join('');
+        const evHtml = (st.evidence || []).map(e =>
+          `<div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px;">• ${esc(e.text)}${e.xp ? ` (+${e.xp} XP)` : ''}</div>`
+        ).join('');
+        return `
+          <div class="stat-row">
+            <div class="stat-row-top">
+              <div class="stat-name"><span class="stat-dot" style="background:${esc(st.color)};"></span>${esc(st.name)} <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);">${st.score}/99 · ${esc(st.band)}</span></div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="number" min="0" max="99" value="${st.maturity ?? ''}" placeholder="auto" data-mat-gstat="${esc(st.id)}" style="width:58px;padding:2px 5px;border:1px solid #D5C8B5;border-radius:4px;font-family:var(--font-mono);font-size:11px;" title="Calibrar madurez 0-99" />
+                <button class="btn-paper" style="padding:2px 7px;font-size:10.5px;" data-archive-gstat="${esc(st.id)}">Archivar</button>
+              </div>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${st.progress_pct}%;background:${esc(st.color)};"></div></div>
+            ${st.description ? `<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">${esc(st.description)}</div>` : ''}
+            ${linkedHtml ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${linkedHtml}</div>` : ''}
+            ${evHtml}
+          </div>
+        `;
+      }).join('');
+      container.querySelectorAll('[data-mat-gstat]').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const st = state.globalProfile?.global_stats.find(x => x.id === inp.dataset.matGstat);
+          if (!st) return;
+          const val = inp.value.trim() === '' ? null : Number(inp.value);
+          await api('/api/global-stats', {
+            method: 'POST',
+            body: JSON.stringify({ id: st.id, name: st.name, description: st.description, color: st.color, target_xp: st.target_xp, maturity: val }),
+          });
+          showToast(val === null ? 'Madurez global en modo automático' : `Madurez global calibrada a ${val}/99`);
+          await loadGlobalProfile();
+          if (document.getElementById('modal-stats-detail').classList.contains('open')) openStatsDetail('global');
+        });
+      });
+      container.querySelectorAll('[data-archive-gstat]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await api(`/api/global-stats/${encodeURIComponent(btn.dataset.archiveGstat)}/archive`, {
+            method: 'POST', body: JSON.stringify({ archived: true }),
+          });
+          showToast('Stat global archivado');
+          await loadGlobalProfile();
+          if (document.getElementById('modal-stats-detail').classList.contains('open')) openStatsDetail('global');
+        });
+      });
+    }
+
+    function openStatsDetail(mode) {
+      const container = document.getElementById('sd-list');
+      if (mode === 'global') {
+        document.getElementById('sd-title').textContent = 'Perfil Global · Detalle de ejes';
+        renderGlobalStatRows((state.globalProfile?.global_stats || []).filter(s => !s.archived), container);
+      } else {
+        document.getElementById('sd-title').textContent = `${state.board?.project?.name || 'Proyecto'} · Detalle de ejes`;
+        renderProjectStatRows((state.board?.stats || []).filter(s => !s.archived), container);
+      }
+      openModal('modal-stats-detail');
+    }
+
+    function buildRadarSvg(stats) {
+      const w = 440, h = 300, cx = 220, cy = 150, r = 92;
+      const n = stats.length;
+      const pt = (i, ratio) => {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        return [cx + Math.cos(ang) * r * ratio, cy + Math.sin(ang) * r * ratio, ang];
+      };
+      let rings = '';
+      [0.25, 0.5, 0.75, 1].forEach(ratio => {
+        const pts = stats.map((_, i) => pt(i, ratio).slice(0, 2).map(v => v.toFixed(1)).join(',')).join(' ');
+        rings += `<polygon points="${pts}" fill="none" stroke="rgba(90,70,50,0.22)" stroke-width="1"/>`;
+      });
+      let axes = '', labels = '';
+      stats.forEach((s, i) => {
+        const [x, y, ang] = pt(i, 1);
+        axes += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(90,70,50,0.25)" stroke-width="1"/>`;
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        const anchor = cosA > 0.25 ? 'start' : cosA < -0.25 ? 'end' : 'middle';
+        const padX = cosA > 0.25 ? 14 : cosA < -0.25 ? -14 : 0;
+        const padY = sinA > 0.5 ? 20 : sinA < -0.5 ? -22 : -4;
+        const lx = x + padX, ly = y + padY;
+        const score = s.score ?? 0;
+        const tierTag = (s.tier && s.tier > 1) ? ` · Nv.${s.tier}` : '';
+        const roleMark = s.role === 'class' ? '◆ ' : '';
+        labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#221E1B">
+          <tspan x="${lx.toFixed(1)}" dy="0">${roleMark}${esc(s.name)}${tierTag}</tspan>
+          <tspan x="${lx.toFixed(1)}" dy="14" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${esc(s.color)}">${score}/99 · ${esc(s.band || '')}</tspan>
+        </text>`;
+      });
+      const polyPts = stats.map((s, i) => {
+        const ratio = Math.max(0.10, Math.min(1, (s.score ?? 0) / 99));
+        return pt(i, ratio).slice(0, 2).map(v => v.toFixed(1)).join(',');
+      }).join(' ');
+      const dots = stats.map((s, i) => {
+        const ratio = Math.max(0.10, Math.min(1, (s.score ?? 0) / 99));
+        const [x, y] = pt(i, ratio);
+        if (s.role === 'class') {
+          const d = 5.8;
+          const dPts = `${x.toFixed(1)},${(y - d).toFixed(1)} ${(x + d).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + d).toFixed(1)} ${(x - d).toFixed(1)},${y.toFixed(1)}`;
+          return `<polygon points="${dPts}" fill="${esc(s.color)}" stroke="#D49B27" stroke-width="1.8"/>`;
+        }
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${esc(s.color)}" stroke="#FCF9F2" stroke-width="1.6"/>`;
+      }).join('');
+      return `<svg style="width:100%;max-width:440px;height:auto;cursor:pointer;overflow:visible;" viewBox="0 0 ${w} ${h}">${rings}${axes}<polygon points="${polyPts}" fill="rgba(200,40,41,0.18)" stroke="#C82829" stroke-width="2.3"/>${dots}${labels}</svg>`;
+    }
+
+    function openFolio(taskId) {
+      const t = state.board?.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      state.activeTaskId = taskId;
+      document.getElementById('folio-meta').textContent = `${t.id}  ·  ${KIND_LABELS[t.kind]}  ·  ${t.xp} XP`;
+      document.getElementById('folio-title').textContent = t.title;
+      document.getElementById('folio-summary').textContent = t.summary || 'Sin notas adicionales.';
+      const stWrap = document.getElementById('folio-statuses');
+      stWrap.innerHTML = Object.entries(STATUS_LABELS).map(([k, lbl]) =>
+        `<button class="status-pill ${t.status === k ? 'active' : ''}" data-set-status="${k}">${lbl}</button>`
+      ).join('');
+      stWrap.querySelectorAll('[data-set-status]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await api(`/api/projects/${encodeURIComponent(state.activeProject)}/tasks/${encodeURIComponent(t.id)}/move`, {
+            method: 'POST', body: JSON.stringify({ status: btn.dataset.setStatus }),
+          });
+          await loadProjects(state.activeProject);
+          openFolio(t.id);
+          showToast(`Estado actualizado a ${STATUS_LABELS[btn.dataset.setStatus]}`);
+        });
+      });
+
+      const statMap = Object.fromEntries(state.board.stats.map(s => [s.id, s]));
+      document.getElementById('folio-stats').innerHTML = t.stat_ids
+        .filter(sid => statMap[sid])
+        .map(sid => `<span class="stat-chip">${esc(statMap[sid].name)}</span>`).join('');
+
+      const taskMap = Object.fromEntries(state.board.tasks.map(x => [x.id, x]));
+      const depNames = t.depends_on.filter(d => taskMap[d]).map(d => {
+        const dt = taskMap[d];
+        return dt.status === 'done' ? `✓ ${dt.title}` : dt.title;
+      });
+      document.getElementById('folio-deps').textContent = depNames.length ? `Prerrequisitos: ${depNames.join(' · ')}` : '';
+
+      const clWrap = document.getElementById('folio-check-wrap');
+      const clUl = document.getElementById('folio-checklist');
+      if (!t.checklist.length) {
+        clWrap.style.display = 'none';
+      } else {
+        clWrap.style.display = 'block';
+        clUl.innerHTML = t.checklist.map((item, idx) => `
+          <li class="${item.done ? 'done' : ''}">
+            <input type="checkbox" data-check-idx="${idx}" ${item.done ? 'checked' : ''} />
+            <span>${esc(item.text)}</span>
+          </li>
+        `).join('');
+        clUl.querySelectorAll('[data-check-idx]').forEach(cb => {
+          cb.addEventListener('change', async () => {
+            const next = t.checklist.map((it, i) => i === Number(cb.dataset.checkIdx) ? { ...it, done: cb.checked } : it);
+            await api(`/api/projects/${encodeURIComponent(state.activeProject)}/tasks/${encodeURIComponent(t.id)}/move`, {
+              method: 'POST', body: JSON.stringify({ checklist: next }),
+            });
+            await loadBoard();
+            openFolio(t.id);
+          });
+        });
+      }
+      openModal('modal-folio');
+    }
+
+    function openTaskForm(task = null) {
+      if (!state.activeProject) { showToast('Crea o selecciona un proyecto primero'); return; }
+      document.getElementById('task-form-heading').textContent = task ? `Editar ${task.id}` : 'Nueva tarea en la pizarra';
+      document.getElementById('tf-id').value = task?.id || '';
+      document.getElementById('tf-title').value = task?.title || '';
+      document.getElementById('tf-status').value = task?.status || 'todo';
+      document.getElementById('tf-kind').value = task?.kind || 'quest';
+      document.getElementById('tf-xp').value = String(task?.xp || 25);
+      document.getElementById('tf-color').value = task?.color || 'yellow';
+      const subSel = document.getElementById('tf-subproject');
+      const subs = state.board?.subprojects || [];
+      subSel.innerHTML = '<option value="">General del proyecto</option>' +
+        subs.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+      subSel.value = task ? (task.subproject_id || '') : (state.activeSubproject || '');
+      document.getElementById('tf-summary').value = task?.summary || '';
+      document.getElementById('tf-checklist').value = (task?.checklist || []).map(c => c.text).join('\n');
+
+      const activeStats = (state.board?.stats || []).filter(s => !s.archived);
+      const stBox = document.getElementById('tf-stats');
+      stBox.innerHTML = activeStats.length
+        ? activeStats.map(s => `<label class="chip-opt"><input type="checkbox" value="${esc(s.id)}" ${(task?.stat_ids || []).includes(s.id) ? 'checked' : ''}/>${esc(s.name)}</label>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);">Sin stats aún (se pueden agregar después cuando emerjan).</span>';
+
+      const otherTasks = (state.board?.tasks || []).filter(x => x.id !== task?.id);
+      const depBox = document.getElementById('tf-deps');
+      depBox.innerHTML = otherTasks.length
+        ? otherTasks.map(x => `<label class="chip-opt"><input type="checkbox" value="${esc(x.id)}" ${(task?.depends_on || []).includes(x.id) ? 'checked' : ''}/>${esc(x.title)}</label>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);">Aún no hay otras tareas para enlazar.</span>';
+      openModal('modal-task');
+    }
+
+    // EVENT WIRING
+    document.querySelectorAll('#layout-toggle .mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.layout = btn.dataset.layout;
+        document.querySelectorAll('#layout-toggle .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderBoard();
+      });
+    });
+
+    document.querySelectorAll('.board-tab[data-tab]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll('.board-tab[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('overlay-rpg').classList.toggle('open', state.tab === 'rpg');
+        document.getElementById('overlay-global').classList.toggle('open', state.tab === 'global');
+        if (state.tab === 'global') await loadGlobalProfile();
+        drawStrings();
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderBoard();
+    });
+
+    document.getElementById('btn-show-proj').addEventListener('click', () => {
+      document.getElementById('new-proj-form').classList.toggle('open');
+      document.getElementById('new-proj-name').focus();
+    });
+    document.getElementById('btn-cancel-proj').addEventListener('click', () => {
+      document.getElementById('new-proj-form').classList.remove('open');
+    });
+    document.getElementById('new-proj-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        const created = await api('/api/projects', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('new-proj-name').value,
+            subtitle: document.getElementById('new-proj-sub').value,
+          }),
+        });
+        e.target.reset();
+        e.target.classList.remove('open');
+        await loadProjects(created.id);
+        showToast(`Proyecto «${created.name}» creado`);
+      } catch (err) { showToast(err.message); }
+    });
+
+    document.getElementById('btn-new-task').addEventListener('click', () => openTaskForm());
+    document.getElementById('btn-empty-new').addEventListener('click', () => openTaskForm());
+    document.getElementById('btn-edit-task').addEventListener('click', () => {
+      const t = state.board?.tasks.find(x => x.id === state.activeTaskId);
+      closeModal('modal-folio');
+      if (t) openTaskForm(t);
+    });
+    document.getElementById('btn-delete-task').addEventListener('click', async () => {
+      if (!state.activeTaskId) return;
+      await api(`/api/projects/${encodeURIComponent(state.activeProject)}/tasks/${encodeURIComponent(state.activeTaskId)}`, { method: 'DELETE' });
+      closeModal('modal-folio');
+      await loadProjects(state.activeProject);
+      showToast('Tarea eliminada');
+    });
+
+    document.getElementById('task-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('tf-id').value || undefined;
+      const existing = id ? state.board?.tasks.find(x => x.id === id) : null;
+      const prevDone = Object.fromEntries((existing?.checklist || []).map(c => [c.text, c.done]));
+      const checklist = document.getElementById('tf-checklist').value.split('\n').map(l => l.trim()).filter(Boolean)
+        .map(text => ({ text, done: Boolean(prevDone[text]) }));
+      const stat_ids = Array.from(document.querySelectorAll('#tf-stats input:checked')).map(i => i.value);
+      const depends_on = Array.from(document.querySelectorAll('#tf-deps input:checked')).map(i => i.value);
+      try {
+        await api(`/api/projects/${encodeURIComponent(state.activeProject)}/tasks`, {
+          method: 'POST',
+          body: JSON.stringify({
+            id,
+            title: document.getElementById('tf-title').value,
+            status: document.getElementById('tf-status').value,
+            kind: document.getElementById('tf-kind').value,
+            xp: Number(document.getElementById('tf-xp').value),
+            color: document.getElementById('tf-color').value,
+            subproject_id: document.getElementById('tf-subproject').value || null,
+            summary: document.getElementById('tf-summary').value,
+            checklist, stat_ids, depends_on,
+          }),
+        });
+        closeModal('modal-task');
+        await loadProjects(state.activeProject);
+        showToast(id ? 'Tarea actualizada' : 'Tarea pegada en la pizarra');
+      } catch (err) { showToast(err.message); }
+    });
+
+    document.getElementById('btn-new-stat').addEventListener('click', () => {
+      if (!state.activeProject) return;
+      document.getElementById('stat-form').reset();
+      openModal('modal-stat');
+    });
+    document.getElementById('stat-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const matRaw = document.getElementById('sf-maturity').value.trim();
+      try {
+        await api(`/api/projects/${encodeURIComponent(state.activeProject)}/stats`, {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('sf-name').value,
+            description: document.getElementById('sf-desc').value,
+            role: document.getElementById('sf-role').value,
+            maturity: matRaw === '' ? null : Number(matRaw),
+          }),
+        });
+        closeModal('modal-stat');
+        await loadBoard();
+        showToast('Stat emergente creado');
+      } catch (err) { showToast(err.message); }
+    });
+
+    document.getElementById('btn-new-medal').addEventListener('click', () => {
+      if (!state.activeProject) return;
+      document.getElementById('medal-form').reset();
+      const sel = document.getElementById('mf-stat');
+      const activeStats = (state.board?.stats || []).filter(s => !s.archived);
+      sel.innerHTML = '<option value="">General del proyecto</option>' +
+        activeStats.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+      openModal('modal-medal');
+    });
+    document.getElementById('medal-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await api(`/api/projects/${encodeURIComponent(state.activeProject)}/medals`, {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('mf-title').value,
+            criteria: document.getElementById('mf-criteria').value,
+            stat_id: document.getElementById('mf-stat').value || null,
+            unlocked: false,
+          }),
+        });
+        closeModal('modal-medal');
+        await loadBoard();
+        showToast('Medalla creada');
+      } catch (err) { showToast(err.message); }
+    });
+
+    document.getElementById('btn-new-global-stat').addEventListener('click', async () => {
+      await loadGlobalProfile();
+      document.getElementById('global-stat-form').reset();
+      const box = document.getElementById('gsf-links');
+      const pstats = state.globalProfile?.project_stats || [];
+      box.innerHTML = pstats.length
+        ? pstats.map(ps => `<label class="chip-opt"><input type="checkbox" value="${esc(ps.project_id)}:${esc(ps.stat_id)}"/>${esc(ps.project_name)}: ${esc(ps.name)}</label>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);">Sin stats de proyectos aún (puedes crearlo con evidencia directa).</span>';
+      openModal('modal-global-stat');
+    });
+    document.getElementById('global-stat-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const linked_stats = Array.from(document.querySelectorAll('#gsf-links input:checked')).map(i => i.value);
+      const evText = document.getElementById('gsf-evidence').value.trim();
+      const matRaw = document.getElementById('gsf-maturity').value.trim();
+      try {
+        await api('/api/global-stats', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('gsf-name').value,
+            description: document.getElementById('gsf-desc').value,
+            maturity: matRaw === '' ? null : Number(matRaw),
+            linked_stats,
+            evidence: evText ? [{ text: evText, xp: 25 }] : [],
+          }),
+        });
+        closeModal('modal-global-stat');
+        await loadGlobalProfile();
+        showToast('Stat global guardado ✨');
+      } catch (err) { showToast(err.message); }
+    });
+    document.getElementById('btn-mcp').addEventListener('click', () => openModal('modal-mcp'));
+    document.getElementById('btn-header-summary').addEventListener('click', openProjectSummary);
+    document.getElementById('completed-stack').addEventListener('click', openCompletedStack);
+    document.getElementById('btn-toggle-done').addEventListener('click', () => {
+      state.showDoneOnBoard = !state.showDoneOnBoard;
+      renderBoard();
+    });
+    document.getElementById('btn-sum-to-rpg').addEventListener('click', () => {
+      closeModal('modal-summary');
+      state.tab = 'rpg';
+      document.querySelectorAll('.board-tab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === 'rpg'));
+      document.getElementById('overlay-rpg').classList.add('open');
+      drawStrings();
+    });
+    document.getElementById('btn-sum-new-task').addEventListener('click', () => {
+      closeModal('modal-summary');
+      openTaskForm();
+    });
+    document.getElementById('btn-show-completed-projs').addEventListener('click', () => {
+      state.showCompletedProjs = !state.showCompletedProjs;
+      renderProjects();
+    });
+    document.getElementById('btn-show-archived').addEventListener('click', () => {
+      state.showArchived = !state.showArchived;
+      renderProjects();
+    });
+    document.getElementById('btn-sum-archive').addEventListener('click', async () => {
+      if (!state.activeProject) return;
+      const name = state.board?.project?.name || state.activeProject;
+      await api(`/api/projects/${encodeURIComponent(state.activeProject)}/archive`, {
+        method: 'POST', body: JSON.stringify({ archived: true }),
+      });
+      closeModal('modal-summary');
+      state.activeSubproject = null;
+      await loadProjects();
+      showToast(`Proyecto «${name}» archivado`);
+    });
+    document.getElementById('btn-sum-delete').addEventListener('click', async () => {
+      if (!state.activeProject) return;
+      const name = state.board?.project?.name || state.activeProject;
+      if (!confirm(`¿Eliminar permanentemente «${name}» y todas sus tareas, subproyectos, stats y medallas? Esta acción no se puede deshacer.`)) return;
+      await api(`/api/projects/${encodeURIComponent(state.activeProject)}`, { method: 'DELETE' });
+      closeModal('modal-summary');
+      state.activeSubproject = null;
+      await loadProjects();
+      showToast(`Proyecto «${name}» eliminado`);
+    });
+    document.getElementById('subproject-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        const res = await api(`/api/projects/${encodeURIComponent(state.activeProject)}/subprojects`, {
+          method: 'POST',
+          body: JSON.stringify({ name: document.getElementById('spf-name').value }),
+        });
+        closeModal('modal-subproject');
+        state.activeSubproject = res.id;
+        await loadBoard();
+        showToast(`Subproyecto «${res.name}» creado`);
+      } catch (err) { showToast(err.message); }
+    });
+    document.getElementById('btn-copy-mcp').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('mcp-json').textContent);
+      showToast('Configuración MCP copiada');
+    });
+
+    window.addEventListener('resize', drawStrings);
+    setInterval(async () => {
+      try {
+        if (state.dragging || document.querySelector('.modal-backdrop.open')) {
+          await api('/api/meta');
+          return;
+        }
+        await loadProjects(state.activeProject);
+      } catch {}
+    }, 3500);
+
+    (async () => {
+      await loadMeta();
+      await loadProjects();
+      await loadGlobalProfile();
+    })();
+  </script>
+</body>
+</html>
